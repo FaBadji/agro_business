@@ -1,0 +1,509 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Agro-Business API",
+    "version": "1.0.0",
+    "description": "API REST pour la plateforme de commerce agricole"
+  },
+  "servers": [
+    { "url": "http://localhost:8000/api", "description": "Serveur local" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nom": { "type": "string" },
+          "prenom": { "type": "string" },
+          "email": { "type": "string" },
+          "telephone": { "type": "string" },
+          "adresse": { "type": "string" },
+          "role": { "type": "string", "enum": ["admin", "agriculteur", "client"] }
+        }
+      },
+      "Produit": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nom": { "type": "string" },
+          "description": { "type": "string" },
+          "prix": { "type": "number" },
+          "quantite": { "type": "integer" },
+          "image": { "type": "string" },
+          "region": { "type": "string" },
+          "type_vente": { "type": "string", "enum": ["gros", "detail", "les_deux"] },
+          "statut": { "type": "string", "enum": ["en_attente", "approuve", "rejete"] },
+          "categorie_id": { "type": "integer" },
+          "user_id": { "type": "integer" }
+        }
+      },
+      "Categorie": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nom": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "Commande": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer" },
+          "total": { "type": "number" },
+          "statut": { "type": "string", "enum": ["en_attente", "acceptee", "refusee", "livree"] }
+        }
+      },
+      "Signalement": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "client_id": { "type": "integer" },
+          "produit_id": { "type": "integer" },
+          "motif": { "type": "string" },
+          "description": { "type": "string" },
+          "statut": { "type": "string", "enum": ["ouvert", "traite", "ferme"] }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Inscription",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nom", "prenom", "email", "telephone", "password", "password_confirmation"],
+                "properties": {
+                  "nom": { "type": "string", "example": "Diallo" },
+                  "prenom": { "type": "string", "example": "Abdoul Salam" },
+                  "email": { "type": "string", "example": "abdoul@example.com" },
+                  "telephone": { "type": "string", "example": "771234567" },
+                  "adresse": { "type": "string", "example": "Dakar" },
+                  "role": { "type": "string", "enum": ["agriculteur", "client"], "example": "client" },
+                  "password": { "type": "string", "example": "password123" },
+                  "password_confirmation": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Utilisateur créé avec token" },
+          "422": { "description": "Validation échouée" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Connexion par numéro de téléphone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["telephone", "password"],
+                "properties": {
+                  "telephone": { "type": "string", "example": "771234567" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Connexion réussie avec token" },
+          "401": { "description": "Identifiants invalides" }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Déconnexion",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Déconnecté" } }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Profil de l'utilisateur connecté",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Données utilisateur" } }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": ["Catégories"],
+        "summary": "Liste des catégories",
+        "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/admin/categories": {
+      "post": {
+        "tags": ["Catégories"],
+        "summary": "Créer une catégorie (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nom"],
+                "properties": {
+                  "nom": { "type": "string", "example": "Céréales" },
+                  "description": { "type": "string", "example": "Mil, maïs, sorgho..." }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Catégorie créée" } }
+      }
+    },
+    "/produits": {
+      "get": {
+        "tags": ["Produits"],
+        "summary": "Catalogue des produits approuvés",
+        "parameters": [
+          { "name": "categorie_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "region", "in": "query", "schema": { "type": "string" } },
+          { "name": "prix_min", "in": "query", "schema": { "type": "number" } },
+          { "name": "prix_max", "in": "query", "schema": { "type": "number" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Liste paginée" } }
+      },
+      "post": {
+        "tags": ["Produits"],
+        "summary": "Ajouter un produit (agriculteur)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["categorie_id", "nom", "prix", "quantite"],
+                "properties": {
+                  "categorie_id": { "type": "integer", "example": 1 },
+                  "nom": { "type": "string", "example": "Mil local" },
+                  "description": { "type": "string" },
+                  "prix": { "type": "number", "example": 500 },
+                  "quantite": { "type": "integer", "example": 100 },
+                  "region": { "type": "string", "example": "Thiès" },
+                  "type_vente": { "type": "string", "enum": ["gros", "detail", "les_deux"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Produit créé" } }
+      }
+    },
+    "/produits/{id}": {
+      "get": {
+        "tags": ["Produits"],
+        "summary": "Détail d'un produit",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Produit" } }
+      },
+      "put": {
+        "tags": ["Produits"],
+        "summary": "Modifier un produit (propriétaire ou admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": { "type": "string" },
+                  "prix": { "type": "number" },
+                  "quantite": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Produit mis à jour" } }
+      },
+      "delete": {
+        "tags": ["Produits"],
+        "summary": "Supprimer un produit",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Supprimé" } }
+      }
+    },
+    "/mes-produits": {
+      "get": {
+        "tags": ["Produits"],
+        "summary": "Mes produits (agriculteur)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/panier": {
+      "get": {
+        "tags": ["Panier"],
+        "summary": "Consulter le panier",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Panier avec total" } }
+      },
+      "delete": {
+        "tags": ["Panier"],
+        "summary": "Vider le panier",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Panier vidé" } }
+      }
+    },
+    "/panier/produits": {
+      "post": {
+        "tags": ["Panier"],
+        "summary": "Ajouter un produit au panier",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["produit_id", "quantite"],
+                "properties": {
+                  "produit_id": { "type": "integer", "example": 1 },
+                  "quantite": { "type": "integer", "example": 2 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Panier mis à jour" } }
+      }
+    },
+    "/panier/produits/{produitId}": {
+      "delete": {
+        "tags": ["Panier"],
+        "summary": "Retirer un produit du panier",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "produitId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Panier mis à jour" } }
+      }
+    },
+    "/commandes": {
+      "post": {
+        "tags": ["Commandes"],
+        "summary": "Passer une commande depuis le panier",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Commande créée" },
+          "422": { "description": "Panier vide" }
+        }
+      }
+    },
+    "/commandes/mes-commandes": {
+      "get": {
+        "tags": ["Commandes"],
+        "summary": "Mes commandes (client)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/commandes/recues": {
+      "get": {
+        "tags": ["Commandes"],
+        "summary": "Commandes reçues (agriculteur)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/commandes/{id}": {
+      "get": {
+        "tags": ["Commandes"],
+        "summary": "Détail d'une commande",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Commande" } }
+      }
+    },
+    "/commandes/{id}/statut": {
+      "patch": {
+        "tags": ["Commandes"],
+        "summary": "Accepter ou refuser une commande (agriculteur)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["statut"],
+                "properties": {
+                  "statut": { "type": "string", "enum": ["acceptee", "refusee", "livree"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Statut mis à jour" } }
+      }
+    },
+    "/signalements": {
+      "post": {
+        "tags": ["Signalements"],
+        "summary": "Créer un signalement",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["motif"],
+                "properties": {
+                  "produit_id": { "type": "integer" },
+                  "motif": { "type": "string", "example": "Produit de mauvaise qualité" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Signalement créé" } }
+      }
+    },
+    "/admin/statistiques": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Statistiques globales",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Stats" } }
+      }
+    },
+    "/admin/utilisateurs": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Liste des utilisateurs",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste paginée" } }
+      }
+    },
+    "/admin/utilisateurs/{id}": {
+      "put": {
+        "tags": ["Admin"],
+        "summary": "Modifier un utilisateur",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": { "type": "string", "enum": ["admin", "agriculteur", "client"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Utilisateur modifié" } }
+      },
+      "delete": {
+        "tags": ["Admin"],
+        "summary": "Supprimer un utilisateur",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Supprimé" } }
+      }
+    },
+    "/admin/produits/en-attente": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Produits en attente de modération",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/admin/produits/{id}/moderer": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Approuver ou rejeter un produit",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["statut"],
+                "properties": {
+                  "statut": { "type": "string", "enum": ["approuve", "rejete"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Statut mis à jour" } }
+      }
+    },
+    "/admin/signalements": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Liste des signalements",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste paginée" } }
+      }
+    },
+    "/admin/signalements/{id}/statut": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Traiter un signalement",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["statut"],
+                "properties": {
+                  "statut": { "type": "string", "enum": ["ouvert", "traite", "ferme"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Statut mis à jour" } }
+      }
+    },
+    "/admin/commandes": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Toutes les commandes",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Liste paginée" } }
+      }
+    }
+  }
+}

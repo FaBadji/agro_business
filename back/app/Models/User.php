@@ -2,31 +2,37 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    protected $fillable = [
+        'nom', 'prenom', 'email', 'telephone', 'adresse', 'role', 'password',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    public function produits()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Produit::class);
+    }
+
+    public function panier()
+    {
+        return $this->hasOne(Panier::class);
+    }
+
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class, 'client_id');
+    }
+
+    public function signalements()
+    {
+        return $this->hasMany(Signalement::class, 'client_id');
     }
 }
