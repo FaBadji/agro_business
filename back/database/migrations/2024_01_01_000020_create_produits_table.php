@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('image')->nullable();
             $table->string('region')->nullable();
             $table->enum('type_vente', ['gros', 'detail', 'les_deux'])->default('les_deux');
-            $table->enum('statut', ['en_attente', 'approuve', 'rejete'])->default('en_attente');
+            $table->enum('statut', ['mure', 'pas mure'])->default('mure');
             $table->timestamps();
         });
     }

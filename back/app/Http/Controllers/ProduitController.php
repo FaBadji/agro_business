@@ -9,8 +9,7 @@ class ProduitController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Produit::with(['agriculteur:id,nom,prenom', 'categorie'])
-            ->where('statut', 'approuve');
+        $query = Produit::with(['agriculteur:id,nom,prenom', 'categorie']);
 
         if ($request->categorie_id) {
             $query->where('categorie_id', $request->categorie_id);
@@ -28,6 +27,10 @@ class ProduitController extends Controller
             $query->where('nom', 'ilike', '%' . $request->search . '%');
         }
 
+        if ($request->statut) {
+            $query->where('statut', $request->statut);
+        }
+
         return response()->json($query->paginate(12));
     }
 
@@ -42,10 +45,10 @@ class ProduitController extends Controller
             'image'        => 'nullable|string',
             'region'       => 'nullable|string',
             'type_vente'   => 'nullable|in:gros,detail,les_deux',
+            'statut'       => 'nullable|in:mure,pas mure',
         ]);
 
         $data['user_id'] = $request->user()->id;
-        $data['statut'] = 'en_attente';
 
         $produit = Produit::create($data);
         return response()->json($produit->load('categorie'), 201);
@@ -69,6 +72,7 @@ class ProduitController extends Controller
             'image'        => 'nullable|string',
             'region'       => 'nullable|string',
             'type_vente'   => 'nullable|in:gros,detail,les_deux',
+            'statut'       => 'nullable|in:mure,pas mure',
         ]);
 
         $produit->update($data);
@@ -79,7 +83,7 @@ class ProduitController extends Controller
     {
         $this->authorize('delete', $produit);
         $produit->delete();
-        return response()->json(['message' => 'Produit supprimé']);
+        return response()->json(['message' => 'Produit supprimé'],204);
     }
 
     // Mes produits (agriculteur)

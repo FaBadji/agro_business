@@ -43,6 +43,26 @@ class PanierController extends Controller
         return response()->json(['panier' => $panier, 'total' => $panier->getTotal()]);
     }
 
+    public function updateQuantite(Request $request, int $produitId)
+    {
+        $data = $request->validate([
+            'quantite' => 'required|integer|min:1',
+        ]);
+
+        $panier = $this->getPanier($request);
+
+        if (!$panier->produits()->where('produit_id', $produitId)->exists()) {
+            return response()->json(['message' => 'Produit non trouvé dans le panier'], 404);
+        }
+
+        $panier->produits()->updateExistingPivot($produitId, [
+            'quantite' => $data['quantite'],
+        ]);
+
+        $panier->load('produits');
+        return response()->json(['panier' => $panier, 'total' => $panier->getTotal()]);
+    }
+
     public function supprimerProduit(Request $request, int $produitId)
     {
         $panier = $this->getPanier($request);

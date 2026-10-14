@@ -2,30 +2,41 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id();
+            $table->string('nom')->unique();
+            $table->string('description')->nullable();
+            $table->timestamps();
+        });
+
+        DB::table('roles')->insert([
+            ['nom' => 'admin', 'description' => 'Administrateur', 'created_at' => now(), 'updated_at' => now()],
+            ['nom' => 'agriculteur', 'description' => 'Agriculteur / Vendeur', 'created_at' => now(), 'updated_at' => now()],
+            ['nom' => 'client', 'description' => 'Client / Acheteur', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('nom');
             $table->string('prenom');
-            $table->string('email')->unique();
             $table->string('telephone')->unique();
             $table->string('adresse')->nullable();
-            $table->enum('role', ['admin', 'agriculteur', 'client'])->default('client');
+            $table->foreignId('role_id')->constrained('roles');
             $table->string('password');
+            $table->timestamp('banni_jusqu_au')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
+            $table->string('telephone')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
@@ -40,13 +51,11 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('roles');
     }
 };

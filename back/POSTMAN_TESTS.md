@@ -1,563 +1,269 @@
-# Tests API Agro-Business — Simulation Postman
+Pour chaque requête:
+Onglet **Headers** → ajouter `Accept` = `application/json`
+Pour les routes protégées → onglet **Authorization** → Type **Bearer Token** → coller le token
 
-**Base URL** : `http://localhost:8000/api`  
-**Header commun (routes protégées)** : `Authorization: Bearer {token}`  
-**Content-Type** : `application/json`
+AUTH
 
----
-
-## 1. AUTH
-
-### 1.1 Inscription (client)
-
-```
-POST /api/register
-```
-
-**Body :**
-```json
+1.1 Inscription agriculteur — POST /api/register
 {
-  "nom": "Diallo",
-  "prenom": "Abdoul Salam",
-  "email": "abdoul@example.com",
-  "telephone": "771234567",
-  "adresse": "Dakar",
-  "role": "client",
-  "password": "password123",
-  "password_confirmation": "password123"
+    "nom": "Diallo",
+    "prenom": "Mamadou",
+    "telephone": "771234567",
+    "adresse": "Dakar",
+    "role": "agriculteur",
+    "password": "password123",
+    "password_confirmation": "password123"
 }
-```
+→ Copier le `token` de la réponse
 
-**Réponse attendue (201) :**
-```json
+1.2 Inscription client — POST /api/register
 {
-  "user": { "id": 1, "nom": "Diallo", "role": "client", ... },
-  "token": "1|xxxxxxxxxxxxxxxx"
+    "nom": "Ba",
+    "prenom": "Aissatou",
+    "telephone": "781234567",
+    "adresse": "Thiès",
+    "role": "client",
+    "password": "password123",
+    "password_confirmation": "password123"
 }
-```
 
----
+1.3 Connexion — POST /api/login
 
-### 1.2 Inscription (agriculteur)
-
-```
-POST /api/register
-```
-
-**Body :**
-```json
 {
-  "nom": "Sow",
-  "prenom": "Mamadou",
-  "email": "mamadou@example.com",
-  "telephone": "781234567",
-  "adresse": "Thiès",
-  "role": "agriculteur",
-  "password": "password123",
-  "password_confirmation": "password123"
+    "telephone": "771234567",
+    "password": "password123"
 }
-```
 
----
+Copier le `token` et le coller dans Authorization > Bearer Token
 
-### 1.3 Connexion
+1.4 Profil — GET /api/me
+Auth : Bearer Token
 
-```
-POST /api/login
-```
+1.5 Déconnexion — POST /api/logout
+Auth : Bearer Token
 
-**Body :**
-```json
+2.CRÉER UN ADMIN
+
+Pas de route register pour admin. Ouvrir un terminal :
+cd C:\Users\hp\agro-business\back
+php artisan tinker
+
+Taper :
+php
+$role = App\Models\Role::where('nom', 'admin')->first();
+App\Models\User::create(['nom'=>'Admin','prenom'=>'Super','telephone'=>'700000000','role_id'=>$role->id,'password'=>bcrypt('admin123')]);
+
+Puis login dans Postman :
 {
-  "telephone": "771234567",
-  "password": "password123"
+    "telephone": "700000000",
+    "password": "admin123"
 }
-```
 
-**Réponse attendue (200) :**
-```json
+3.RÔLES
+
+3.1 Liste des rôles (public) — GET /api/roles
+Pas besoin de token → retourne admin, agriculteur, client
+3.2 Créer un rôle (admin) — POST /api/admin/roles
 {
-  "user": { "id": 1, "nom": "Diallo", ... },
-  "token": "2|xxxxxxxxxxxxxxxx"
+    "nom": "moderateur",
+    "description": "Modérateur de contenu"
 }
-```
 
-> Copie le token reçu et utilise-le dans le header `Authorization: Bearer {token}` pour les requêtes suivantes.
+3.3 Supprimer un rôle (admin) — DELETE /api/admin/roles/4
+Les 3 rôles système (admin, agriculteur, client) ne peuvent pas être supprimés
 
----
+4.CATÉGORIES
 
-### 1.4 Profil connecté
-
-```
-GET /api/me
-Authorization: Bearer {token}
-```
-
-**Réponse attendue (200) :**
-```json
+4.1 Créer (admin) — POST /api/admin/categories
 {
-  "id": 1,
-  "nom": "Diallo",
-  "prenom": "Abdoul Salam",
-  "email": "abdoul@example.com",
-  "role": "client"
+    "nom": "Fruits",
+    "description": "Fruits frais et de saison"
 }
-```
-
----
-
-### 1.5 Déconnexion
-
-```
-POST /api/logout
-Authorization: Bearer {token}
-```
-
-**Réponse attendue (200) :**
-```json
-{ "message": "Déconnecté" }
-```
-
----
-
-## 2. CATÉGORIES (Admin)
-
-### 2.1 Créer une catégorie
-
-```
-POST /api/admin/categories
-Authorization: Bearer {token_admin}
-```
-
-**Body :**
-```json
+4.2 Créer une 2ème (admin) — POST /api/admin/categories
 {
-  "nom": "Céréales",
-  "description": "Mil, maïs, sorgho, riz"
+    "nom": "Légumes",
+    "description": "Légumes du potager"
 }
-```
-
-**Réponse attendue (201) :**
-```json
-{ "id": 1, "nom": "Céréales", "description": "Mil, maïs, sorgho, riz" }
-```
-
----
-
-### 2.2 Liste des catégories (public)
-
-```
-GET /api/categories
-```
-
-**Réponse attendue (200) :**
-```json
-[
-  { "id": 1, "nom": "Céréales", "description": "Mil, maïs, sorgho, riz" }
-]
-```
-
----
-
-## 3. PRODUITS
-
-### 3.1 Ajouter un produit (agriculteur)
-
-```
-POST /api/produits
-Authorization: Bearer {token_agriculteur}
-```
-
-**Body :**
-```json
+4.3 Liste (public) — GET /api/categories
+Pas besoin de token
+4.4 Détail (public) — GET /api/categories/1
+4.5 Modifier (admin) — PUT /api/admin/categories/1
 {
-  "categorie_id": 1,
-  "nom": "Mil local",
-  "description": "Mil de qualité supérieure, récolte 2026",
-  "prix": 500,
-  "quantite": 200,
-  "region": "Thiès",
-  "type_vente": "gros"
+    "nom": "Fruits tropicaux",
+    "description": "Mangues, papayes, bananes..."
 }
-```
 
-**Réponse attendue (201) :**
-```json
+4.6 Supprimer (admin) — DELETE /api/admin/categories/2
+
+## 5. PRODUITS
+
+Se connecter avec l'agriculteur → POST /api/login avec `771234567`
+
+5.1 Créer un produit (agriculteur) — POST /api/produits
 {
-  "id": 1,
-  "nom": "Mil local",
-  "statut": "en_attente",
-  ...
+    "categorie_id": 1,
+    "nom": "Mangues Kent",
+    "description": "Mangues fraîches de Casamance",
+    "prix": 1500,
+    "quantite": 100,
+    "region": "Casamance",
+    "type_vente": "les_deux",
+    "statut": "mure"
 }
-```
 
----
-
-### 3.2 Mes produits (agriculteur)
-
-```
-GET /api/mes-produits
-Authorization: Bearer {token_agriculteur}
-```
-
----
-
-### 3.3 Catalogue public (tous les produits approuvés)
-
-```
-GET /api/produits
-```
-
-**Avec filtres :**
-```
-GET /api/produits?categorie_id=1&region=Thiès&prix_min=100&prix_max=1000&search=mil
-```
-
----
-
-### 3.4 Détail d'un produit
-
-```
-GET /api/produits/1
-```
-
----
-
-### 3.5 Modifier un produit (propriétaire)
-
-```
-PUT /api/produits/1
-Authorization: Bearer {token_agriculteur}
-```
-
-**Body :**
-```json
+5.2 Créer un 2ème produit (agriculteur) — POST /api/produits
 {
-  "prix": 450,
-  "quantite": 180
+    "categorie_id": 1,
+    "nom": "Bananes plantain",
+    "description": "Bananes de Ziguinchor",
+    "prix": 800,
+    "quantite": 200,
+    "region": "Ziguinchor",
+    "statut": "pas mure"
 }
-```
+5.3 Catalogue (public) — GET /api/produits
+Pas besoin de token, paginé par 12
 
----
+ 5.4 Recherche — GET /api/produits?search=mangue
 
-### 3.6 Supprimer un produit
+5.5 Filtres par prix — GET /api/produits?prix_min=1000&prix_max=2000
 
-```
-DELETE /api/produits/1
-Authorization: Bearer {token_agriculteur}
-```
+5.6 Filtre par catégorie — GET /api/produits?categorie_id=1
 
----
+5.7 Filtre par statut — GET /api/produits?statut=mure
 
-## 4. MODÉRATION PRODUITS (Admin)
+5.8 Détail produit (public) — GET /api/produits/1
 
-### 4.1 Produits en attente
-
-```
-GET /api/admin/produits/en-attente
-Authorization: Bearer {token_admin}
-```
-
----
-
-### 4.2 Approuver un produit
-
-```
-PATCH /api/admin/produits/1/moderer
-Authorization: Bearer {token_admin}
-```
-
-**Body :**
-```json
-{ "statut": "approuve" }
-```
-
-**Réponse attendue (200) :**
-```json
-{ "id": 1, "statut": "approuve", ... }
-```
-
----
-
-### 4.3 Rejeter un produit
-
-```
-PATCH /api/admin/produits/1/moderer
-Authorization: Bearer {token_admin}
-```
-
-**Body :**
-```json
-{ "statut": "rejete" }
-```
-
----
-
-## 5. PANIER (Client)
-
-### 5.1 Ajouter un produit au panier
-
-```
-POST /api/panier/produits
-Authorization: Bearer {token_client}
-```
-
-**Body :**
-```json
+5.9 Modifier produit (agriculteur) — PUT /api/produits/1
 {
-  "produit_id": 1,
-  "quantite": 5
+    "prix": 2000,
+    "statut": "pas mure"
 }
-```
 
-**Réponse attendue (200) :**
-```json
+5.10 Mes produits (agriculteur) — GET /api/mes-produits
+
+5.11 Supprimer produit (agriculteur) — DELETE /api/produits/2
+
+6.PANIER
+
+Se connecter avec le client → POST /api/login avec `781234567`
+
+6.1 Voir mon panier — GET /api/panier
+
+Vide au début
+
+6.2 Ajouter un produit — POST /api/panier/produits
 {
-  "panier": { "id": 1, "produits": [...] },
-  "total": 2500
+    "produit_id": 1,
+    "quantite": 3
 }
-```
 
----
-
-### 5.2 Consulter le panier
-
-```
-GET /api/panier
-Authorization: Bearer {token_client}
-```
-
----
-
-### 5.3 Modifier la quantité d'un produit
-
-```
-POST /api/panier/produits
-Authorization: Bearer {token_client}
-```
-
-**Body :**
-```json
+6.3 Modifier la quantité — PATCH /api/panier/produits/1
 {
-  "produit_id": 1,
-  "quantite": 10
+    "quantite": 5
 }
-```
+6.4 Voir le panier — GET /api/panier
+vérifie le produit avec la nouvelle quantité et le total
 
-> Renvoyer le même produit avec une nouvelle quantité met à jour le pivot.
+6.5 Retirer un produit — DELETE /api/panier/produits/1
 
----
+6.6 Vider le panier — DELETE /api/panier
 
-### 5.4 Retirer un produit du panier
+7.COMMANDES
 
-```
-DELETE /api/panier/produits/1
-Authorization: Bearer {token_client}
-```
+Préparer : ajouter un produit au panier d'abord
 
----
-
-### 5.5 Vider le panier
-
-```
-DELETE /api/panier
-Authorization: Bearer {token_client}
-```
-
----
-
-## 6. COMMANDES
-
-### 6.1 Passer une commande (depuis le panier)
-
-> Assure-toi d'avoir des produits dans le panier avant.
-
-```
-POST /api/commandes
-Authorization: Bearer {token_client}
-```
-
-**Réponse attendue (201) :**
-```json
+POST /api/panier/produits (token client)
 {
-  "id": 1,
-  "client_id": 1,
-  "total": 2500,
-  "statut": "en_attente",
-  "produits": [...]
+    "produit_id": 1,
+    "quantite": 2
 }
-```
 
----
+7.1 Passer commande (client) — POST /api/commandes
+Crée la commande depuis le panier, le panier est vidé automatiquement
 
-### 6.2 Mes commandes (client)
+7.2 Mes commandes (client) — GET /api/commandes
 
-```
-GET /api/commandes/mes-commandes
-Authorization: Bearer {token_client}
-```
+7.3 Détail commande (client) — GET /api/commandes/1
 
----
+7.4 Commandes reçues (agriculteur) — GET /api/commandes/recues
+Se connecter avec l'agriculteur → POST /api/login avec `771234567`
 
-### 6.3 Commandes reçues (agriculteur)
-
-```
-GET /api/commandes/recues
-Authorization: Bearer {token_agriculteur}
-```
-
----
-
-### 6.4 Accepter une commande (agriculteur)
-
-```
-PATCH /api/commandes/1/statut
-Authorization: Bearer {token_agriculteur}
-```
-
-**Body :**
-```json
-{ "statut": "acceptee" }
-```
-
----
-
-### 6.5 Refuser une commande
-
-```
-PATCH /api/commandes/1/statut
-Authorization: Bearer {token_agriculteur}
-```
-
-**Body :**
-```json
-{ "statut": "refusee" }
-```
-
----
-
-### 6.6 Marquer comme livrée
-
-```
-PATCH /api/commandes/1/statut
-Authorization: Bearer {token_agriculteur}
-```
-
-**Body :**
-```json
-{ "statut": "livree" }
-```
-
----
-
-## 7. SIGNALEMENTS
-
-### 7.1 Créer un signalement
-
-```
-POST /api/signalements
-Authorization: Bearer {token_client}
-```
-
-**Body :**
-```json
+7.5 Accepter une commande (agriculteur) — PATCH /api/commandes/1/statut
 {
-  "produit_id": 1,
-  "motif": "Produit non conforme",
-  "description": "La quantité reçue ne correspond pas à la commande"
+    "statut": "acceptee"
 }
-```
 
----
+Autres valeurs : `refusee`, `livree`
 
-### 7.2 Liste des signalements (admin)
+8.NOTIFICATIONS
 
-```
-GET /api/admin/signalements
-Authorization: Bearer {token_admin}
-```
+8.1 Mes notifications — GET /api/notifications
+Token de n'importe quel utilisateur connecté
 
----
+8.2 Marquer comme lue — PATCH /api/notifications/1/lire
 
-### 7.3 Traiter un signalement (admin)
-
-```
-PATCH /api/admin/signalements/1/statut
-Authorization: Bearer {token_admin}
-```
-
-**Body :**
-```json
-{ "statut": "traite" }
-```
-
----
-
-## 8. ADMIN
-
-### 8.1 Statistiques
-
-```
-GET /api/admin/statistiques
-Authorization: Bearer {token_admin}
-```
-
-**Réponse attendue (200) :**
-```json
+8.3 Envoi en masse (admin) — POST /api/admin/notifications/masse
 {
-  "total_utilisateurs": 10,
-  "total_agriculteurs": 4,
-  "total_clients": 6,
-  "total_produits": 20,
-  "produits_approuves": 15,
-  "total_commandes": 8
+    "titre": "Bienvenue !",
+    "message": "Bienvenue sur Agro-Business.",
+    "type": "general"
 }
-```
+Pour cibler un rôle : ajouter `"role_id": 3` (3 = client)
 
 ---
 
-### 8.2 Liste des utilisateurs
+9.SIGNALEMENTS + BAN
 
-```
-GET /api/admin/utilisateurs
-Authorization: Bearer {token_admin}
-```
+Se connecter avec le client → POST /api/login avec `781234567`
 
----
+9.1 Signaler un produit — POST /api/signalements
+{
+    "produit_id": 1,
+    "motif": "Produit non conforme",
+    "description": "Ne correspond pas à la description"
+}
 
-### 8.3 Changer le rôle d'un utilisateur
+→ L'agriculteur reçoit une notification d'avertissement (1/3)
 
-```
-PUT /api/admin/utilisateurs/2
-Authorization: Bearer {token_admin}
-```
+9.2 Tester le ban automatique
+Créer 2 autres clients (POST /api/register avec des téléphones différents), se connecter avec chacun, et signaler le même produit 1. Au 3ème signalement par un 3ème utilisateur différent, l'agriculteur est banni pour 3 mois.
 
-**Body :**
-```json
-{ "role": "agriculteur" }
-```
+Ensuite se connecter avec l'agriculteur → toute requête retourne :
+{
+    "message": "Votre compte est suspendu jusqu'au 14/01/2027."
+}
 
----
+9.3 Liste signalements (admin) — GET /api/admin/signalements
 
-### 8.4 Supprimer un utilisateur
+9.4 Traiter signalement (admin) — PATCH /api/admin/signalements/1/statut
+{
+    "statut": "traite"
+}
+Valeurs : `ouvert`, `traite`, `ferme`
 
-```
-DELETE /api/admin/utilisateurs/2
-Authorization: Bearer {token_admin}
-```
+10.ADMIN — UTILISATEURS
+10.1 Liste utilisateurs — GET /api/admin/utilisateurs
 
----
+10.2 Modifier rôle — PUT /api/admin/utilisateurs/2
+{
+    "role_id": 1
+}
+(1=admin, 2=agriculteur, 3=client)
 
-## Ordre recommandé pour les tests
+10.3 Statistiques — GET /api/admin/statistiques
 
-1. `POST /register` (admin, agriculteur, client)
-2. `POST /login` → récupérer les tokens
-3. `POST /admin/categories` → créer des catégories
-4. `POST /produits` → agriculteur ajoute un produit
-5. `PATCH /admin/produits/{id}/moderer` → admin approuve
-6. `GET /produits` → vérifier le catalogue
-7. `POST /panier/produits` → client ajoute au panier
-8. `POST /commandes` → client passe commande
-9. `PATCH /commandes/{id}/statut` → agriculteur accepte
-10. `POST /signalements` → client signale
-11. `GET /admin/statistiques` → admin consulte les stats
+10.4 Supprimer utilisateur — DELETE /api/admin/utilisateurs/3
+
+Ordre de test recommandé
+
+1. Register agriculteur + client
+2. Créer admin via tinker
+3. Login admin → créer des catégories
+4. Login agriculteur → créer des produits
+5. GET /api/produits → vérifier le catalogue
+6. Login client → ajouter au panier → passer commande
+7. Login agriculteur → voir commandes reçues → accepter
+8. Login client → signaler un produit
+9. Login admin → voir signalements + statistiques
+10. Tester le ban (3 signalements par 3 clients différents)

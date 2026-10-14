@@ -19,4 +19,9 @@ class Commande extends Model
             ->withPivot('quantite', 'prix_unitaire')
             ->withTimestamps();
     }
+
+    public function ligneCommandes()
+    {
+        return $this->hasMany(LigneCommande::class);
+    }
 }

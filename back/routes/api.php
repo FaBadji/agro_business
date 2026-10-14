@@ -4,8 +4,10 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\CommandeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PanierController;
 use App\Http\Controllers\ProduitController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SignalementController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,47 +16,56 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login']);
 
 // Produits publics (catalogue)
-Route::get('/produits',        [ProduitController::class, 'index']);
-Route::get('/produits/{produit}', [ProduitController::class, 'show']);
-Route::get('/categories',      [CategorieController::class, 'index']);
+Route::get('/produits',            [ProduitController::class, 'index']);
+Route::get('/produits/{produit}',  [ProduitController::class, 'show']);
+Route::get('/categories',          [CategorieController::class, 'index']);
 Route::get('/categories/{categorie}', [CategorieController::class, 'show']);
 
+// Rôles (public — pour formulaires d'inscription)
+Route::get('/roles', [RoleController::class, 'index']);
+
 // Routes authentifiées
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'ban'])->group(function () {
 
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me',      [AuthController::class, 'me']);
 
-    // Panier (client)
+    // Notifications
+    Route::get('/notifications',                        [NotificationController::class, 'index']);
+    Route::patch('/notifications/{notification}/lire',  [NotificationController::class, 'marquerLue']);
+
+    // Panier
     Route::get('/panier',                          [PanierController::class, 'show']);
     Route::post('/panier/produits',                [PanierController::class, 'ajouterProduit']);
+    Route::patch('/panier/produits/{produitId}',   [PanierController::class, 'updateQuantite']);
     Route::delete('/panier/produits/{produitId}',  [PanierController::class, 'supprimerProduit']);
     Route::delete('/panier',                       [PanierController::class, 'vider']);
 
-    // Commandes
+    // Commandes (client)
+    Route::get('/commandes',               [CommandeController::class, 'mesCommandes']);
     Route::post('/commandes',              [CommandeController::class, 'store']);
     Route::get('/commandes/mes-commandes', [CommandeController::class, 'mesCommandes']);
+    Route::get('/commandes/recues',        [CommandeController::class, 'commandesRecues']);
     Route::get('/commandes/{commande}',    [CommandeController::class, 'show']);
 
     // Agriculteur
-    Route::post('/produits',                      [ProduitController::class, 'store']);
-    Route::put('/produits/{produit}',             [ProduitController::class, 'update']);
-    Route::delete('/produits/{produit}',          [ProduitController::class, 'destroy']);
-    Route::get('/mes-produits',                   [ProduitController::class, 'mesProduits']);
-    Route::get('/commandes/recues',               [CommandeController::class, 'commandesRecues']);
-    Route::patch('/commandes/{commande}/statut',  [CommandeController::class, 'updateStatut']);
+    Route::middleware('role:agriculteur')->group(function () {
+        Route::post('/produits',                      [ProduitController::class, 'store']);
+        Route::put('/produits/{produit}',             [ProduitController::class, 'update']);
+        Route::delete('/produits/{produit}',          [ProduitController::class, 'destroy']);
+        Route::get('/mes-produits',                   [ProduitController::class, 'mesProduits']);
+        Route::patch('/commandes/{commande}/statut',  [CommandeController::class, 'updateStatut']);
+    });
 
     // Signalements
     Route::post('/signalements', [SignalementController::class, 'store']);
 
     // Admin
-    Route::prefix('admin')->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/utilisateurs',                         [AdminController::class, 'utilisateurs']);
         Route::put('/utilisateurs/{user}',                  [AdminController::class, 'updateUtilisateur']);
         Route::delete('/utilisateurs/{user}',               [AdminController::class, 'supprimerUtilisateur']);
-        Route::get('/produits/en-attente',                  [AdminController::class, 'produitsEnAttente']);
-        Route::patch('/produits/{produit}/moderer',         [AdminController::class, 'modererProduit']);
         Route::get('/statistiques',                         [AdminController::class, 'statistiques']);
         Route::get('/signalements',                         [SignalementController::class, 'index']);
         Route::patch('/signalements/{signalement}/statut',  [SignalementController::class, 'updateStatut']);
@@ -62,5 +73,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/categories',                          [CategorieController::class, 'store']);
         Route::put('/categories/{categorie}',               [CategorieController::class, 'update']);
         Route::delete('/categories/{categorie}',            [CategorieController::class, 'destroy']);
+
+        // Rôles dynamiques
+        Route::post('/roles',          [RoleController::class, 'store']);
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+
+        // Notifications en masse
+        Route::post('/notifications/masse', [NotificationController::class, 'envoiMasse']);
     });
 });

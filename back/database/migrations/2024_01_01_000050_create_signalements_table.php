@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('signalements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('client_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('signale_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('produit_id')->nullable()->constrained('produits')->onDelete('set null');
             $table->string('motif');
             $table->text('description')->nullable();
