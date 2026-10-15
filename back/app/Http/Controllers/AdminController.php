@@ -36,7 +36,8 @@ class AdminController extends Controller
     {
         return response()->json([
             'total_utilisateurs' => User::count(),
-            'total_agriculteurs' => User::whereHas('role', fn ($q) => $q->where('nom', 'agriculteur'))->count(),
+           // 'total_agriculteurs' => User::whereHas('role', fn ($q) => $q->where('nom', 'agriculteur'))->count(),
+            'total_agriculteurs'=> User::whereHas('role', fn($q) => $q->where('nom','agriculteur'))->count(),
             'total_clients'      => User::whereHas('role', fn ($q) => $q->where('nom', 'client'))->count(),
             'total_produits'     => Produit::count(),
             'total_commandes'    => Commande::count(),
