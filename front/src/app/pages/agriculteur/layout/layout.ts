@@ -58,6 +58,6 @@ export class LayoutComponent implements OnInit {
 
   logout() {
     this.auth.clear();
-    void this.router.navigate(['/connexion']);
+    void this.router.navigate(['/']);
   }
 }

@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { ClientNavComponent } from '../../../components/client-nav/client-nav';
+import { AuthService } from '../../../services/auth';
 import { DemoMarketplaceService } from '../../../services/demo-marketplace.service';
 
 @Component({
@@ -17,7 +18,11 @@ export class ProfilClientPageComponent {
   profile = { name: 'Fatou Badji', email: 'fatou.badji@email.com', phone: '+221 77 123 45 67', address: 'Saint-Louis, Sénégal' };
   private savedProfile = { ...this.profile };
 
-  constructor(private readonly marketplace: DemoMarketplaceService) {}
+  constructor(
+    private readonly marketplace: DemoMarketplaceService,
+    private readonly auth: AuthService,
+    private readonly router: Router,
+  ) {}
 
   get favoriteProducts() {
     return this.marketplace.products.filter((product) => this.marketplace.favorites.has(product.name));
@@ -46,5 +51,10 @@ export class ProfilClientPageComponent {
     this.savedProfile = { ...this.profile };
     this.editing = false;
     this.saved = true;
+  }
+
+  logout(): void {
+    this.auth.clear();
+    void this.router.navigate(['/']);
   }
 }

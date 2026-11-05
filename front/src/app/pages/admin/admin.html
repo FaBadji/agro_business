@@ -292,7 +292,7 @@
         </section>
       </ng-container>
 
-      <ng-container *ngIf="activeSection === 'roles'">
+      <ng-container *ngIf="false && activeSection === 'roles'">
         <section class="roles-view" *ngIf="roleView === 'list'">
           <div class="page-heading"><h1>Gestion des rôles</h1></div>
           <div class="role-toolbar">
@@ -346,7 +346,7 @@
         </section>
       </ng-container>
 
-      <ng-container *ngIf="activeSection === 'orders'">
+      <ng-container *ngIf="false && activeSection === 'orders'">
         <section class="orders-view" *ngIf="!selectedOrder">
           <div class="page-heading"><h1>Liste des commandes</h1></div>
           <div class="orders-toolbar">
@@ -407,7 +407,7 @@
         </section>
       </ng-container>
 
-      <section class="reports-view" *ngIf="activeSection === 'reports'">
+      <section class="reports-view" *ngIf="false && activeSection === 'reports'">
         <div class="page-heading"><h1>Liste des signalements</h1></div>
         <div class="report-toolbar">
           <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Rechercher un signalement..." [(ngModel)]="reportSearchTerm" (ngModelChange)="reportPage = 1"></label>
@@ -433,7 +433,7 @@
         <div class="table-footer"><span class="results-count">{{ filteredReports.length }} signalement{{ filteredReports.length > 1 ? 's' : '' }}</span><div class="pagination"><button type="button" aria-label="Page précédente" [disabled]="reportPage === 1" (click)="setReportPage(reportPage - 1)">‹</button><button type="button" *ngFor="let page of reportPages" [class.current-page]="reportPage === page" [attr.aria-current]="reportPage === page ? 'page' : null" (click)="setReportPage(page)">{{ page }}</button><button type="button" aria-label="Page suivante" [disabled]="reportPage === reportTotalPages" (click)="setReportPage(reportPage + 1)">›</button></div><label class="page-size-control"><select aria-label="Nombre de signalements par page" [(ngModel)]="reportPageSize" (ngModelChange)="reportPage = 1"><option [ngValue]="10">10 / page</option><option [ngValue]="25">25 / page</option></select></label></div>
       </section>
 
-      <section class="categories-view" *ngIf="activeSection === 'categories'">
+      <section class="categories-view" *ngIf="false && activeSection === 'categories'">
         <div class="page-heading"><h1>Liste des catégories</h1><button type="button" class="add-button" (click)="openCategoryForm()"><span>+</span> Ajouter une catégorie</button></div>
         <label class="search-field category-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Rechercher une catégorie..." [(ngModel)]="categorySearchTerm" (ngModelChange)="categoryPage = 1"></label>
         <div class="table-wrap">
@@ -451,7 +451,7 @@
         <div class="table-footer"><span class="results-count">{{ filteredCategories.length }} catégorie{{ filteredCategories.length > 1 ? 's' : '' }}</span><div class="pagination"><button type="button" aria-label="Page précédente" [disabled]="categoryPage === 1" (click)="setCategoryPage(categoryPage - 1)">‹</button><button type="button" *ngFor="let page of categoryPages" [class.current-page]="categoryPage === page" [attr.aria-current]="categoryPage === page ? 'page' : null" (click)="setCategoryPage(page)">{{ page }}</button><button type="button" aria-label="Page suivante" [disabled]="categoryPage === categoryTotalPages" (click)="setCategoryPage(categoryPage + 1)">›</button></div><label class="page-size-control"><select aria-label="Nombre de catégories par page" [(ngModel)]="categoryPageSize" (ngModelChange)="categoryPage = 1"><option [ngValue]="10">10 / page</option><option [ngValue]="25">25 / page</option></select></label></div>
       </section>
 
-      <section class="statistics-view" *ngIf="activeSection === 'statistics'">
+      <section class="statistics-view" *ngIf="false && activeSection === 'statistics'">
         <div class="page-heading"><h1>Statistiques et rapports</h1></div>
         <div class="statistics-toolbar"><label class="search-field"><span>▦</span><input type="text" aria-label="Période du rapport" value="01/04/2025 - 31/05/2025"></label><button type="button" class="add-button export-button" (click)="exportStatistics()">⇩ Exporter</button></div>
         <div class="stats-grid">
@@ -466,7 +466,7 @@
         </div>
       </section>
 
-      <section class="settings-view" *ngIf="activeSection === 'settings'">
+      <section class="settings-view" *ngIf="false && activeSection === 'settings'">
         <div class="page-heading"><h1>Paramètres du système</h1></div>
         <div class="settings-tabs"><button type="button" *ngFor="let tab of settingsTabs" [class.selected]="settingsTab === tab" (click)="settingsTab = tab">{{ tab }}</button></div>
         <div class="settings-grid" *ngIf="settingsTab === 'Général'">
@@ -477,7 +477,7 @@
         <div class="settings-grid single-settings" *ngIf="settingsTab === 'Notifications'"><article class="settings-card"><h2>Préférences de notification</h2><label class="toggle-row">Nouvelles commandes<input type="checkbox" [(ngModel)]="systemSettings.orderAlerts"><span></span></label><label class="toggle-row">Signalements à traiter<input type="checkbox" [(ngModel)]="systemSettings.reportAlerts"><span></span></label><label class="toggle-row">Notifications par email<input type="checkbox" [(ngModel)]="systemSettings.emailNotifications"><span></span></label></article></div>
       </section>
 
-      <section class="admin-profile-view" *ngIf="activeSection === 'profile'">
+      <section class="admin-profile-view" *ngIf="false && activeSection === 'profile'">
         <div class="page-heading"><h1>Profil administrateur</h1></div>
         <article class="admin-profile-card">
           <div class="admin-profile-overview"><img class="avatar avatar-large avatar-photo" src="/assets/personne.png" alt="" /><div><h2>{{ adminProfile.fullName }}</h2><p>{{ adminProfile.email }}</p><p>{{ adminProfile.role }}</p><p>{{ adminProfile.address }}</p></div></div>

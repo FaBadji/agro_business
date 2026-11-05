@@ -23,8 +23,8 @@ import { DetailsVenteComponent } from './pages/agriculteur/details-vente/details
 import { LayoutComponent } from './pages/agriculteur/layout/layout';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'agriculteur/dashboard', pathMatch: 'full' },
-  { path: 'accueil', component: HomeComponent },
+  { path: '', component: HomeComponent, pathMatch: 'full' },
+  { path: 'accueil', redirectTo: '', pathMatch: 'full' },
   { path: 'inscription', component: InscriptionComponent },
   { path: 'connexion', component: ConnexionComponent },
   { path: 'login', redirectTo: 'connexion', pathMatch: 'full' },
@@ -75,5 +75,5 @@ export const routes: Routes = [
   { path: 'espace-agriculteur/commandes', component: CommandesAgriculteurComponent },
   { path: 'espace-agriculteur/profil', component: ProfilAgriculteurComponent },
   { path: 'espace-agriculteur/details-vente', component: DetailsVenteComponent },
-  { path: '**', redirectTo: 'client' },
+  { path: '**', redirectTo: '' },
 ];

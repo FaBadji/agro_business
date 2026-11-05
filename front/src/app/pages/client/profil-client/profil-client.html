@@ -41,6 +41,6 @@
       }
       @if (favoriteProducts.length === 0) { <p class="mt-[12px] border-t border-[#ECECE7] pt-[12px] text-[13px] text-[#68716A]">Vous n’avez pas encore de produit favori.</p> }
     </section>
-    <a routerLink="/connexion" class="mt-[18px] inline-block text-[12px] font-semibold text-[#A33D32] underline">Se déconnecter</a>
+    <button type="button" (click)="logout()" class="mt-[18px] inline-block text-[12px] font-semibold text-[#A33D32] underline">Se déconnecter</button>
   </main>
 </div>

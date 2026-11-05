@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FarmerShellComponent } from '../../../components/farmer-shell/farmer-shell';
+import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-profil-agriculteur',
@@ -19,6 +20,8 @@ export class ProfilAgriculteurComponent {
     address: 'Thiès, Sénégal',
   };
 
+  constructor(private readonly auth: AuthService, private readonly router: Router) {}
+
   get profileRows(): Array<{ label: string; value: string; badge?: boolean }> {
     return [
       { label: 'Nom complet', value: this.profile.fullName },
@@ -35,5 +38,10 @@ export class ProfilAgriculteurComponent {
     this.profile.phone = this.profile.phone.trim();
     this.profile.address = this.profile.address.trim();
     this.editMode = false;
+  }
+
+  logout(): void {
+    this.auth.clear();
+    void this.router.navigate(['/']);
   }
 }

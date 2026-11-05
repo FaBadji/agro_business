@@ -39,6 +39,6 @@ export class ProfilComponent implements OnInit {
 
   deconnecter(): void {
     this.auth.clear();
-    void this.router.navigate(['/connexion']);
+    void this.router.navigate(['/']);
   }
 }
