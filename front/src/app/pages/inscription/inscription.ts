@@ -68,6 +68,10 @@ export class InscriptionComponent {
     });
   }
 
+  selectRole(role: AccountRole): void {
+    this.form.role = role;
+  }
+
   showTermsNotice(event: Event): void {
     event.preventDefault();
     this.errorMessage = 'Les conditions complètes seront ajoutées avant la mise en production.';

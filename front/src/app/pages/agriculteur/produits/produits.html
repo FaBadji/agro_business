@@ -31,9 +31,11 @@
 
         <!-- Product info -->
         <div class="flex items-start gap-3 mb-3">
-          <div class="w-12 h-12 bg-primary-light rounded-lg flex items-center justify-center text-2xl">
-            🌿
-          </div>
+          @if (produit.imageUrl) {
+            <img [src]="produit.imageUrl" [alt]="produit.nom" class="h-12 w-12 shrink-0 rounded-lg object-cover" />
+          } @else {
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-light text-2xl" aria-hidden="true">🌿</div>
+          }
           <div>
             <div class="font-semibold text-gray-800 text-sm">{{ produit.nom }}</div>
             <div class="text-xs text-primary font-medium">{{ produit.prix | number }} FCFA / kg</div>

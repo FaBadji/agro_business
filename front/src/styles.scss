@@ -2,7 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-body { margin: 0; overflow-x: hidden; font-family: 'Segoe UI', sans-serif; background: #f4f7f4; }
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; overflow-x: hidden; font-family: 'Figtree', 'Segoe UI', sans-serif; background: #f4f7f4; }
+button, input, select, textarea { font: inherit; }
 .page-fit { width: 100%; max-width: 1440px; margin: 0 auto; }
 .brand-mark-image { width: 40px; height: 40px; display: block; flex: 0 0 auto; border-radius: 12px; object-fit: cover; object-position: center; }
 .brand-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }

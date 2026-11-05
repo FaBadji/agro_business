@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ProduitService } from '../../services/produit';
+import { ProduitService } from '../../../services/produit';
 
 @Component({
   selector: 'app-produits',

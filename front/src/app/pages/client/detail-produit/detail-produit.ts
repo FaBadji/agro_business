@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { DemoMarketplaceService, MarketplaceProduct } from '../../../services/demo-marketplace.service';
@@ -6,7 +7,7 @@ import { DemoMarketplaceService, MarketplaceProduct } from '../../../services/de
 @Component({
   selector: 'app-detail-produit',
   standalone: true,
-  imports: [RouterLink, ClientHeaderComponent],
+  imports: [FormsModule, RouterLink, ClientHeaderComponent],
   templateUrl: './detail-produit.html',
   styleUrl: './detail-produit.scss',
 })
@@ -14,6 +15,10 @@ export class DetailProduitComponent {
   quantity = 1;
   selectedName = 'Tomate fraîche';
   galleryIndex = 0;
+  showReportDialog = false;
+  reportSubmitted = false;
+  reportError = '';
+  reportForm = { reason: '', description: '' };
   private readonly additionalGalleryImages = [
     '/assets/maquette/tomate.jpg',
     '/assets/maquette/piment.jpg',
@@ -83,5 +88,33 @@ export class DetailProduitComponent {
     if (goToCart) {
       void this.router.navigate(['/client/panier']);
     }
+  }
+
+  openReportDialog(): void {
+    this.reportForm = { reason: '', description: '' };
+    this.reportError = '';
+    this.reportSubmitted = false;
+    this.showReportDialog = true;
+  }
+
+  closeReportDialog(): void {
+    this.showReportDialog = false;
+  }
+
+  submitReport(): void {
+    if (!this.reportForm.reason) {
+      this.reportError = 'Choisissez le motif du signalement.';
+      return;
+    }
+
+    this.marketplace.reportProduct({
+      productName: this.product.name,
+      producerName: this.product.producer,
+      reason: this.reportForm.reason,
+      description: this.reportForm.description.trim(),
+      reporterName: 'Client',
+    });
+    this.reportSubmitted = true;
+    this.reportError = '';
   }
 }

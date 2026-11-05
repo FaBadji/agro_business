@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { AuthService } from '../../../services/auth';
+import { DemoMarketplaceService, DemoNotification } from '../../../services/demo-marketplace.service';
 
 @Component({
   selector: 'app-layout',
@@ -11,8 +12,28 @@ import { AuthService } from '../../services/auth';
 export class LayoutComponent implements OnInit {
   userName = '';
   userInitial = '';
+  showNotifications = false;
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private marketplace: DemoMarketplaceService,
+  ) {}
+
+  get farmerNotifications(): DemoNotification[] {
+    return this.marketplace.notificationsFor('farmer');
+  }
+
+  get unreadNotificationCount(): number {
+    return this.farmerNotifications.filter((notification) => !notification.read).length;
+  }
+
+  toggleNotifications(): void {
+    this.showNotifications = !this.showNotifications;
+    if (this.showNotifications) {
+      this.marketplace.markNotificationsRead('farmer');
+    }
+  }
 
   get pageTitle(): string {
     const titles: Record<string, string> = {

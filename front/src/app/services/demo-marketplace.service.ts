@@ -51,8 +51,32 @@ export type ClientOrder = {
   items: string;
 };
 
+export type ProductReport = {
+  id: number;
+  productName: string;
+  producerName: string;
+  reason: string;
+  description: string;
+  reporterName: string;
+  createdAt: Date;
+  status: 'En attente' | 'Traité';
+};
+
+export type DemoNotification = {
+  id: string;
+  recipient: 'admin' | 'farmer';
+  title: string;
+  message: string;
+  createdAt: Date;
+  read: boolean;
+};
+
 @Injectable({ providedIn: 'root' })
 export class DemoMarketplaceService {
+  readonly productReports: ProductReport[] = [];
+  readonly notifications: DemoNotification[] = [];
+  private nextReportId = Date.now();
+
   readonly farmerProducts: StockProduct[] = [
     { id: 'onions', name: 'Oignons violets', category: 'Légumes', description: '', price: 500, wholesalePrice: 400, total: 50, sold: 32, remaining: 18, unit: 'kg', location: 'Thiès, Sénégal', photoName: '', state: 'En ligne', tone: 'green' },
     { id: 'mangoes', name: 'Mangues', category: 'Fruits', description: '', price: 800, wholesalePrice: 700, total: 20, sold: 18, remaining: 2, unit: 'kg', location: 'Thiès, Sénégal', photoName: '', state: 'Stock faible', tone: 'orange' },
@@ -100,6 +124,64 @@ export class DemoMarketplaceService {
   ];
 
   readonly favorites = new Set<string>();
+
+  reportProduct(report: Omit<ProductReport, 'id' | 'createdAt' | 'status'>): ProductReport {
+    const savedReport: ProductReport = {
+      ...report,
+      id: this.nextReportId++,
+      createdAt: new Date(),
+      status: 'En attente',
+    };
+    this.productReports.unshift(savedReport);
+
+    const timestamp = savedReport.id.toString();
+    this.notifications.unshift(
+      {
+        id: `${timestamp}-admin`,
+        recipient: 'admin',
+        title: 'Nouveau signalement produit',
+        message: `${report.productName} a été signalé : ${report.reason}.`,
+        createdAt: savedReport.createdAt,
+        read: false,
+      },
+      {
+        id: `${timestamp}-farmer`,
+        recipient: 'farmer',
+        title: 'Votre produit a été signalé',
+        message: `${report.productName} (${report.producerName}) a été signalé : ${report.reason}.`,
+        createdAt: savedReport.createdAt,
+        read: false,
+      },
+    );
+
+    return savedReport;
+  }
+
+  updateProductReportStatus(id: number, status: ProductReport['status']): void {
+    const report = this.productReports.find((item) => item.id === id);
+    if (report) {
+      report.status = status;
+    }
+  }
+
+  removeProductReport(id: number): void {
+    const index = this.productReports.findIndex((report) => report.id === id);
+    if (index >= 0) {
+      this.productReports.splice(index, 1);
+    }
+  }
+
+  notificationsFor(recipient: DemoNotification['recipient']): DemoNotification[] {
+    return this.notifications.filter((notification) => notification.recipient === recipient);
+  }
+
+  markNotificationsRead(recipient: DemoNotification['recipient']): void {
+    for (const notification of this.notifications) {
+      if (notification.recipient === recipient) {
+        notification.read = true;
+      }
+    }
+  }
 
   saveContactMessage(message: { name: string; email: string; subject: string; message: string }): void {
     this.contactMessages.push({ ...message });

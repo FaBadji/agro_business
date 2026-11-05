@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-profil',
@@ -14,7 +15,7 @@ export class ProfilComponent implements OnInit {
   message = '';
   data = { nom: '', prenom: '', telephone: '', adresse: '' };
 
-  constructor(private auth: AuthService) {}
+  constructor(private auth: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.user = this.auth.getUser();
@@ -34,5 +35,10 @@ export class ProfilComponent implements OnInit {
     localStorage.setItem('user', JSON.stringify(updated));
     this.message = 'Profil mis à jour localement.';
     setTimeout(() => (this.message = ''), 3000);
+  }
+
+  deconnecter(): void {
+    this.auth.clear();
+    void this.router.navigate(['/connexion']);
   }
 }

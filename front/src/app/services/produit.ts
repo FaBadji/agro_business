@@ -17,6 +17,7 @@ export interface FarmerProduct {
   type_vente: string;
   statut: string;
   description: string;
+  imageUrl?: string;
 }
 
 export interface FarmerProductInput {
@@ -28,6 +29,7 @@ export interface FarmerProductInput {
   type_vente: string;
   statut: string;
   description: string;
+  imageUrl: string;
 }
 
 @Injectable({ providedIn: 'root' })

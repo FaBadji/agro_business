@@ -8,6 +8,33 @@
     <form (ngSubmit)="soumettre()" #form="ngForm" class="space-y-4">
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <span class="mb-1 block text-sm font-medium text-gray-700">Photo du produit <span class="text-red-500">*</span></span>
+          <div class="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 p-4 sm:p-6">
+            @if (imagePreview) {
+              <div class="flex flex-col items-center gap-3">
+                <img [src]="imagePreview" [alt]="data.nom ? 'Photo de ' + data.nom : 'Aperçu du produit'" class="h-40 w-full rounded-lg object-cover sm:h-48 sm:w-64" />
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <span class="max-w-56 truncate text-xs text-gray-600">{{ imageFileName }}</span>
+                  <button type="button" (click)="removeImage(imageInput)" class="text-sm font-semibold text-red-600 hover:text-red-700">Retirer la photo</button>
+                </div>
+              </div>
+            } @else {
+              <label for="product-image" class="flex cursor-pointer flex-col items-center gap-2 text-center">
+                <span class="grid size-11 place-items-center rounded-full bg-white text-xl text-primary shadow-sm" aria-hidden="true">📷</span>
+                <span class="text-sm font-semibold text-gray-800">Ajouter une photo du produit</span>
+                <span class="text-xs text-gray-500">JPG, PNG ou WEBP · 5 Mo maximum</span>
+                <span class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark">Parcourir les fichiers</span>
+              </label>
+            }
+            <input #imageInput id="product-image" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" class="sr-only" aria-describedby="product-image-help product-image-error" />
+            <p id="product-image-help" class="sr-only">Une image JPG, PNG ou WEBP, de 5 Mo maximum, est requise.</p>
+          </div>
+          @if (imageError) {
+            <p id="product-image-error" class="mt-2 text-sm text-red-600" role="alert">{{ imageError }}</p>
+          }
+        </div>
+
         <!-- Nom -->
         <div class="sm:col-span-2">
           <label class="block text-sm font-medium text-gray-700 mb-1">Nom du produit *</label>
@@ -92,10 +119,10 @@
 
       <!-- Buttons -->
       <div class="flex gap-3 pt-2">
-        <button type="submit" [disabled]="loading || form.invalid"
+        <button type="submit" [disabled]="loading || form.invalid || !imagePreview"
                 class="bg-primary text-white text-sm px-6 py-2 rounded-lg hover:bg-primary-dark transition disabled:opacity-50 flex items-center gap-2">
           @if (loading) { <span>⏳</span> } @else { <span>➕</span> }
-          {{ loading ? 'Envoi...' : 'Ajouter le produit' }}
+          {{ loading ? 'Enregistrement...' : 'Ajouter le produit' }}
         </button>
         <a routerLink="/agriculteur/produits"
            class="border border-gray-200 text-gray-600 text-sm px-6 py-2 rounded-lg hover:bg-gray-50 transition">

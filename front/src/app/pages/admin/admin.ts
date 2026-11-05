@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { DemoMarketplaceService, DemoNotification } from '../../services/demo-marketplace.service';
 
 type AdminSection =
   | 'dashboard'
@@ -73,7 +74,7 @@ interface AdminCategory {
   name: string;
   description: string;
   products: number;
-  icon: string;
+  imageUrl: string;
 }
 
 @Component({
@@ -213,12 +214,21 @@ export class AdminComponent {
   ];
 
   categories: AdminCategory[] = [
-    { id: 1, icon: '🍅', name: 'Légumes', description: 'Légumes frais et de saison', products: 245 },
-    { id: 2, icon: '🥭', name: 'Fruits', description: 'Fruits locaux et exotiques', products: 189 },
-    { id: 3, icon: '🍚', name: 'Céréales', description: 'Céréales et dérivés', products: 120 },
-    { id: 4, icon: '🥔', name: 'Tubercules', description: 'Patates, manioc, ignames', products: 96 },
-    { id: 5, icon: '🌶️', name: 'Épices', description: 'Épices et aromates', products: 85 },
-    { id: 6, icon: '🧺', name: 'Autres', description: 'Autres produits agricoles', products: 40 },
+    { id: 1, imageUrl: '/assets/maquette/f_tomate.jpg', name: 'Légumes', description: 'Légumes frais et de saison', products: 245 },
+    { id: 2, imageUrl: '/assets/maquette/f_mangue.jpg', name: 'Fruits', description: 'Fruits locaux et exotiques', products: 189 },
+    { id: 3, imageUrl: '/assets/maquette/f_riz.jpg', name: 'Céréales', description: 'Céréales et dérivés', products: 120 },
+    { id: 4, imageUrl: '/assets/manioc local.png', name: 'Tubercules', description: 'Patates, manioc, ignames', products: 96 },
+    { id: 5, imageUrl: '/assets/maquette/f_piment.jpg', name: 'Épices', description: 'Épices et aromates', products: 85 },
+    { id: 6, imageUrl: '/assets/maquette/chou.jpg', name: 'Autres', description: 'Autres produits agricoles', products: 40 },
+  ];
+
+  readonly categoryImageOptions = [
+    { label: 'Tomate', imageUrl: '/assets/maquette/f_tomate.jpg' },
+    { label: 'Mangue', imageUrl: '/assets/maquette/f_mangue.jpg' },
+    { label: 'Riz', imageUrl: '/assets/maquette/f_riz.jpg' },
+    { label: 'Manioc', imageUrl: '/assets/manioc local.png' },
+    { label: 'Piment', imageUrl: '/assets/maquette/f_piment.jpg' },
+    { label: 'Chou', imageUrl: '/assets/maquette/chou.jpg' },
   ];
 
   activeSection: AdminSection = 'dashboard';
@@ -300,7 +310,35 @@ export class AdminComponent {
   passwordDraft = { current: '', next: '', confirm: '' };
   passwordMessage = '';
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    private readonly marketplace: DemoMarketplaceService,
+  ) {
+    this.reports.push(...marketplace.productReports.map((report) => ({
+      id: report.id,
+      type: 'Produit' as const,
+      item: report.productName,
+      reason: report.reason,
+      status: report.status,
+      date: report.createdAt.toLocaleDateString('fr-FR'),
+    })));
+  }
+
+  get adminNotifications(): DemoNotification[] {
+    return this.marketplace.notificationsFor('admin');
+  }
+
+  get unreadNotificationCount(): number {
+    return this.adminNotifications.filter((notification) => !notification.read).length;
+  }
+
+  toggleNotifications(): void {
+    this.showNotifications = !this.showNotifications;
+    this.showAccountMenu = false;
+    if (this.showNotifications) {
+      this.marketplace.markNotificationsRead('admin');
+    }
+  }
 
   get filteredUsers(): AdminUser[] {
     const query = this.searchTerm.trim().toLocaleLowerCase();
@@ -653,6 +691,7 @@ export class AdminComponent {
   }
 
   markReportHandled(report: AdminReport): void {
+    this.marketplace.updateProductReportStatus(report.id, 'Traité');
     this.reports = this.reports.map((item) =>
       item.id === report.id ? { ...item, status: 'Traité' } : item,
     );
@@ -661,6 +700,7 @@ export class AdminComponent {
 
   removeReport(report: AdminReport, event: Event): void {
     event.stopPropagation();
+    this.marketplace.removeProductReport(report.id);
     this.reports = this.reports.filter((item) => item.id !== report.id);
     this.reportPage = Math.min(this.reportPage, this.reportTotalPages);
   }
@@ -845,7 +885,7 @@ export class AdminComponent {
   }
 
   private emptyCategory(): AdminCategory {
-    return { id: 0, icon: '🌱', name: '', description: '', products: 0 };
+    return { id: 0, imageUrl: this.categoryImageOptions[0].imageUrl, name: '', description: '', products: 0 };
   }
 
   private downloadCsv(filename: string, headers: (string | number)[], rows: (string | number)[][]): void {

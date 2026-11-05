@@ -20,7 +20,7 @@ import { AjoutProduitComponent } from './pages/agriculteur/ajout-produit/ajout-p
 import { CommandesAgriculteurComponent } from './pages/agriculteur/commandes-agriculteur/commandes-agriculteur';
 import { ProfilAgriculteurComponent } from './pages/agriculteur/profil-agriculteur/profil-agriculteur';
 import { DetailsVenteComponent } from './pages/agriculteur/details-vente/details-vente';
-import { LayoutComponent } from './agriculteur/layout/layout';
+import { LayoutComponent } from './pages/agriculteur/layout/layout';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'agriculteur/dashboard', pathMatch: 'full' },
@@ -47,23 +47,23 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        loadComponent: () => import('./agriculteur/dashboard/dashboard').then(m => m.DashboardComponent),
+        loadComponent: () => import('./pages/agriculteur/dashboard/dashboard').then(m => m.DashboardComponent),
       },
       {
         path: 'produits',
-        loadComponent: () => import('./agriculteur/produits/produits').then(m => m.ProduitsComponent),
+        loadComponent: () => import('./pages/agriculteur/produits/produits').then(m => m.ProduitsComponent),
       },
       {
         path: 'ajouter-produit',
-        loadComponent: () => import('./agriculteur/ajouter-produit/ajouter-produit').then(m => m.AjouterProduitComponent),
+        loadComponent: () => import('./pages/agriculteur/ajouter-produit/ajouter-produit').then(m => m.AjouterProduitComponent),
       },
       {
         path: 'commandes',
-        loadComponent: () => import('./agriculteur/commandes/commandes').then(m => m.CommandesComponent),
+        loadComponent: () => import('./pages/agriculteur/commandes/commandes').then(m => m.CommandesComponent),
       },
       {
         path: 'profil',
-        loadComponent: () => import('./agriculteur/profil/profil').then(m => m.ProfilComponent),
+        loadComponent: () => import('./pages/agriculteur/profil/profil').then(m => m.ProfilComponent),
       },
       { path: 'ajout-produit', component: AjoutProduitComponent },
       { path: 'details-vente', component: DetailsVenteComponent },

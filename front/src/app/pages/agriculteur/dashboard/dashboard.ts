@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth';
-import { ProduitService } from '../../services/produit';
-import { CommandeService } from '../../services/commande';
+import { AuthService } from '../../../services/auth';
+import { ProduitService } from '../../../services/produit';
+import { CommandeService } from '../../../services/commande';
 
 @Component({
   selector: 'app-dashboard',
