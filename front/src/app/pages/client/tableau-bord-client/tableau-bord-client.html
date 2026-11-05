@@ -1,0 +1,117 @@
+<div class="page-fit">
+  <!-- Barre supérieure commune -->
+  <app-client-header [compact]="true" searchIcon="search" searchPlaceholder="Rechercher un produit, une catégorie..."></app-client-header>
+
+  <!-- Onglets -->
+  <app-client-nav active="home"></app-client-nav>
+
+  <!-- Bloc vedette -->
+  <section class="grid items-center gap-[32px] px-[24px] pt-[24px] lg:min-h-[560px] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-[48px] lg:px-[48px] lg:pt-[30px]">
+    <div class="w-full max-w-[600px] pt-[18px] lg:pt-0">
+      <h1 class="text-[clamp(30px,3vw,42px)] font-bold leading-[1.25] tracking-[-0.5px] text-[#191919]">
+        Des produits agricoles<br />
+        frais et locaux,<br />
+        du <span class="text-primary">producteur</span> à vous.
+      </h1>
+      <p class="mt-[28px] max-w-[620px] text-[clamp(15px,1.7vw,16px)] leading-[1.55] text-[#6E6F6A]">
+        Soutenez nos agriculteurs et mangez sainement au meilleur prix.
+      </p>
+      <a
+        routerLink="/client/produits"
+        class="mt-[32px] inline-flex h-[56px] items-center justify-center rounded-[10px] bg-primary px-[44px] text-[clamp(17px,1.9vw,18px)] font-semibold text-white transition-colors hover:bg-primary-dark"
+      >
+        Découvrir nos produits
+      </a>
+    </div>
+    <div class="h-[clamp(280px,38vw,520px)] w-full overflow-hidden rounded-[16px]">
+      <img [src]="heroSlides[activeHero].image" [alt]="heroSlides[activeHero].alt" class="h-full w-full object-cover" />
+    </div>
+  </section>
+
+  <div class="mt-[14px] flex items-center justify-center gap-[12px]" aria-label="Images de présentation">
+    @for (slide of heroSlides; track slide.image; let i = $index) {
+      <button type="button" (click)="selectHero(i)" [attr.aria-label]="'Afficher l’image ' + (i + 1)" [attr.aria-pressed]="activeHero === i" class="size-[12px] rounded-full transition-colors" [style.background-color]="activeHero === i ? '#187A08' : '#D9DCD3'"></button>
+    }
+  </div>
+
+  <!-- Catégories populaires -->
+  <section class="mt-[54px] px-[48px]">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[clamp(20px,2.2vw,22px)] font-bold text-[#131313]">Catégories populaires</h2>
+      <a routerLink="/client/produits" class="text-[clamp(16px,1.8vw,17px)] font-semibold text-primary hover:opacity-80">Voir tout</a>
+    </div>
+    <div class="mt-[32px] grid grid-cols-2 gap-[12px] sm:grid-cols-3 lg:grid-cols-6 lg:gap-[20px]">
+      @for (cat of categories; track cat.label) {
+        <a [routerLink]="['/client/produits']" [queryParams]="{ category: cat.label === 'Autres' ? null : cat.label }" class="flex h-[clamp(90px,5vw,150px)] flex-col items-center justify-center gap-[12px] rounded-[16px] bg-[#F9F8F1] transition-colors hover:bg-[#F1F4EA]">
+          @if (cat.icon === 'grid') {
+            <span class="grid size-[clamp(32px,3.5vw,34px)] grid-cols-2 gap-[5px]">
+              <span class="rounded-[5px] bg-primary"></span>
+              <span class="rounded-[5px] bg-[#ECB913]"></span>
+              <span class="rounded-[5px] bg-primary"></span>
+              <span class="rounded-[5px] bg-[#ECB913]"></span>
+            </span>
+          } @else {
+            <span class="text-[clamp(24px,2.6vw,30px)] leading-none">{{ cat.icon }}</span>
+          }
+          <span class="text-[clamp(15px,1.7vw,16px)] font-semibold text-[#1A1A1A]">{{ cat.label }}</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- Produits en vedette -->
+  <section class="mt-[64px] px-[48px]">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[clamp(20px,2.2vw,22px)] font-bold text-[#131313]">Produits en vedette</h2>
+      <a routerLink="/client/produits" class="text-[clamp(16px,1.8vw,17px)] font-semibold text-primary hover:opacity-80">Voir tout</a>
+    </div>
+    <div class="mt-[32px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-5 lg:gap-[22px]">
+      @for (product of featured; track product.name) {
+        <article class="relative overflow-hidden rounded-[16px] border border-[#EDEDEA] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_6px_18px_rgba(0,0,0,0.07)]">
+          <div class="relative">
+            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }"><img [src]="product.image" [alt]="product.name" class="h-[clamp(140px,18vw,163px)] w-full object-cover" /></a>
+            <button type="button" (click)="toggleFavorite(product.name, $event)" [attr.aria-label]="isFavorite(product.name) ? 'Retirer des favoris' : 'Ajouter aux favoris'" [attr.aria-pressed]="isFavorite(product.name)" class="absolute right-[18px] top-[10px] grid size-[clamp(34px,4vw,37px)] place-items-center rounded-full bg-white text-[clamp(18px,1.5vw,25px)] leading-none text-[#d94c4c] shadow-sm transition-transform hover:scale-110">{{ isFavorite(product.name) ? '♥' : '♡' }}</button>
+          </div>
+          <div class="px-[18px] pb-[18px] pt-[16px]">
+            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="text-[clamp(16px,1.8vw,17px)] font-bold leading-none text-[#141414]">{{ product.name }}</a>
+            <p class="mt-[10px] text-[clamp(15px,1.7vw,15px)] text-[#3F3F3B]">{{ product.price }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- Barre d'arguments -->
+  <section class="px-[48px] pb-[32px] pt-[54px]">
+    <div class="grid min-h-[96px] grid-cols-1 gap-[12px] sm:grid-cols-3 items-center rounded-[14px] bg-[#ECF4E4]">
+      @for (perk of perks; track perk.title) {
+        <div class="flex items-center gap-[18px] pl-[34px]">
+          @if (perk.icon === 'truck') {
+            <svg class="size-[clamp(30px,3.3vw,32px)] shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path>
+              <path d="M15 18h-5"></path>
+              <path d="M20 18h2v-3.3a1 1 0 0 0-.2-.6l-2.9-3.9a1 1 0 0 0-.8-.4H15"></path>
+              <circle cx="17" cy="18" r="2"></circle>
+              <circle cx="7" cy="18" r="2"></circle>
+            </svg>
+          } @else if (perk.icon === 'award') {
+            <svg class="size-[clamp(30px,3.3vw,32px)] shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.04-3.58 2.04a.5.5 0 0 1-.81-.47l1.514-8.526"></path>
+              <circle cx="12" cy="8" r="6"></circle>
+            </svg>
+          } @else {
+            <svg class="size-[clamp(30px,3.3vw,32px)] shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="11" width="14" height="10" rx="2.2"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              <circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"></circle>
+            </svg>
+          }
+          <div>
+            <p class="text-[clamp(16px,1.8vw,17px)] font-bold leading-none text-[#1B2408]">{{ perk.title }}</p>
+            <p class="mt-[8px] text-[clamp(14px,1.5vw,14px)] text-[#62685D]">{{ perk.detail }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

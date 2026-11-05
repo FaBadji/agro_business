@@ -1,0 +1,46 @@
+<app-farmer-shell activePage="products" title="Mes produits">
+  <section class="mx-auto max-w-[1440px]">
+    <div class="flex flex-wrap items-end justify-between gap-[14px]">
+      <div><p class="text-[clamp(11px,1.5vw,13px)] text-[#6E7A72]">Gérez vos stocks en temps réel</p><h2 class="mt-[4px] text-[clamp(20px,1.5vw,27px)] font-bold leading-tight text-[#1B6842] sm:text-[clamp(22px,1.5vw,30px)]">Mes stocks & disponibilités</h2></div>
+      <a routerLink="/agriculteur/ajout-produit" class="inline-flex h-[44px] items-center gap-[9px] rounded-[10px] bg-[#17633E] px-[17px] text-[clamp(11px,1.5vw,13px)] font-semibold text-white shadow-md hover:bg-[#105433]">＋ <span>Ajouter un produit</span></a>
+    </div>
+
+    <div class="mt-[26px] grid grid-cols-1 gap-[16px] md:grid-cols-2 xl:grid-cols-3">
+      @for (product of products; track product.name) {
+        <article class="relative rounded-[18px] border border-[#E4EAE5] bg-white p-[20px] shadow-[0_5px_18px_rgba(25,52,35,0.05)]" [class.product-warning]="product.tone === 'orange'">
+          <div class="flex items-center justify-between gap-[8px]">
+              <span class="inline-flex items-center gap-[6px] rounded-full px-[12px] py-[6px] text-[clamp(11px,1.5vw,11px)] font-semibold" [class.product-status-online]="product.tone === 'green'" [class.product-status-warning]="product.tone === 'orange'" [class.product-status-unavailable]="product.tone === 'gray'">● {{ product.state }}</span>
+            <div class="flex gap-[8px]">
+              <a routerLink="/agriculteur/ajout-produit" [queryParams]="{ produit: product.name }" [attr.aria-label]="'Modifier ' + product.name" class="grid size-[clamp(25px,4vw,34px)] place-items-center rounded-[8px] bg-[#EFF7F1] text-[#17633E] hover:bg-[#E1F0E5]">✎</a>
+              <button type="button" (click)="removeProduct(product)" [attr.aria-label]="'Supprimer ' + product.name" class="grid size-[clamp(25px,4vw,34px)] place-items-center rounded-[8px] bg-[#FFF0EF] text-[#E45050] hover:bg-[#FFE2E0]">♧</button>
+            </div>
+          </div>
+
+          <div class="mt-[16px] flex items-center gap-[16px]">
+            <div class="grid size-[clamp(52px,4vw,70px)] shrink-0 place-items-center rounded-[14px] border border-[#D7EEE4] bg-[#F0F8F4] text-[#32835C]" [class.product-image-orange]="product.tone === 'orange'" [class.product-image-muted]="product.tone === 'gray'">
+              <svg class="size-[clamp(27px,4vw,36px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m20 15-5-5L5 20"/></svg>
+            </div>
+            <div class="min-w-0"><h3 class="truncate text-[clamp(13px,1.5vw,18px)] font-bold text-[#202A24]">{{ product.name }}</h3><div class="mt-[6px] flex flex-wrap items-center gap-[8px]"><span class="rounded-[5px] bg-[#EAF5ED] px-[9px] py-[4px] text-[clamp(11px,1.5vw,12px)] font-semibold text-[#17633E]">{{ product.price }} FCFA / kg</span><span class="text-[clamp(11px,1.5vw,11px)] text-[#7B857E]">Lot total : {{ product.total }} kg</span></div></div>
+          </div>
+
+          @if (product.tone === 'gray') {
+            <p class="mt-[15px] rounded-[9px] bg-[#F2F3F2] px-[13px] py-[10px] text-[clamp(11px,1.5vw,12px)] font-semibold text-[#778179]">Stock épuisé — réapprovisionner pour remettre en ligne</p>
+          }
+
+          <div class="mt-[16px] border-t border-dashed border-[#E1E8E2] pt-[14px]">
+            <div class="flex items-center justify-between text-[clamp(11px,1.5vw,12px)] font-semibold" [class.product-state-green]="product.tone === 'green'" [class.product-state-orange]="product.tone === 'orange'" [class.product-state-gray]="product.tone === 'gray'"><span>● <span class="text-[#56635A]">Stock restant</span></span><span>{{ product.remaining }} kg</span></div>
+            <div class="mb-[6px] mt-[10px] flex justify-between text-[clamp(11px,1.5vw,11px)] text-[#737E76]"><span>Ventes</span><strong class="text-[#39453D]">{{ product.sold }} / {{ product.total }} kg ({{ product.total ? (product.sold / product.total * 100) : 0 }}%)</strong></div>
+            <div class="h-[8px] overflow-hidden rounded-full bg-[#E9F2EA]"><div class="h-full rounded-full" [class.stock-progress-green]="product.tone === 'green'" [class.stock-progress-orange]="product.tone === 'orange'" [class.stock-progress-gray]="product.tone === 'gray'" [style.width.%]="product.total ? product.sold / product.total * 100 : 0"></div></div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="mt-[26px] grid grid-cols-2 gap-[8px] sm:grid-cols-4 sm:gap-[10px] xl:gap-[12px]">
+      <div class="flex items-center gap-[8px] rounded-[15px] border border-[#B9DCCB] bg-white p-[8px] xl:gap-[12px] xl:p-[16px]"><span class="hidden size-[clamp(28px,4vw,38px)] place-items-center rounded-full bg-[#E8F5EA] text-[#17633E] xl:grid">▦</span><div><p class="text-[clamp(12px,1.5vw,20px)] font-bold text-[#17633E]">{{ products.length }}</p><p class="text-[clamp(9px,1.2vw,11px)] text-[#66716A]">Produits gérés</p></div></div>
+      <div class="flex items-center gap-[8px] rounded-[15px] border border-[#B9DCCB] bg-white p-[8px] xl:gap-[12px] xl:p-[16px]"><span class="hidden size-[clamp(28px,4vw,38px)] place-items-center rounded-full bg-[#E8F5EA] text-[#17633E] xl:grid">◉</span><div><p class="text-[clamp(12px,1.5vw,20px)] font-bold text-[#17633E]">{{ totalSold }} kg</p><p class="text-[clamp(9px,1.2vw,11px)] text-[#66716A]">Total vendus (tous lots)</p></div></div>
+      <div class="flex items-center gap-[8px] rounded-[15px] bg-[#17633E] p-[8px] text-white xl:gap-[12px] xl:p-[16px]"><span class="hidden size-[clamp(28px,4vw,38px)] place-items-center rounded-full bg-white/15 xl:grid">◉</span><div><p class="text-[clamp(11px,1.2vw,18px)] font-bold">245 000 FCFA</p><p class="text-[clamp(9px,1.2vw,11px)] text-white/70">Revenus générés</p></div></div>
+      <div class="flex items-center gap-[8px] rounded-[15px] border border-[#F1C88F] bg-white p-[8px] xl:gap-[12px] xl:p-[16px]"><span class="hidden size-[clamp(28px,4vw,38px)] place-items-center rounded-full bg-[#FFF3E1] text-[#E78314] xl:grid">△</span><div><p class="text-[clamp(12px,1.5vw,20px)] font-bold text-[#E78314]">{{ lowStockCount }}</p><p class="text-[clamp(9px,1.2vw,11px)] text-[#66716A]">Alertes actives</p></div></div>
+    </div>
+  </section>
+</app-farmer-shell>

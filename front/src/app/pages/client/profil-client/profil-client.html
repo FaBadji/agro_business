@@ -1,0 +1,46 @@
+<div class="page-fit min-h-screen bg-[#FBFAF7]">
+  <app-client-header></app-client-header>
+  <app-client-nav></app-client-nav>
+  <main class="mx-auto max-w-[1120px] px-[clamp(20px,5vw,56px)] py-[36px]">
+    <h1 class="text-[28px] font-bold text-[#20231F]">Mon profil</h1>
+    <section class="mt-[18px] flex flex-wrap items-center gap-[16px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">
+      <img src="/assets/profil/6183e.png" alt="" class="size-[64px] rounded-full object-cover" />
+      <div class="min-w-[220px] flex-1"><h2 class="text-[18px] font-bold text-[#20231F]">{{ profile.name }}</h2><p class="mt-[4px] text-[13px] text-[#68716A]">Compte client</p></div>
+      @if (editing) {
+        <button type="button" (click)="cancelEditing()" class="h-[40px] rounded-[7px] border border-[#B8D4A7] px-[14px] text-[12px] font-semibold text-[#17633E] hover:bg-[#F7FAF3]">Annuler</button>
+      } @else {
+        <button type="button" (click)="startEditing()" class="h-[40px] rounded-[7px] border border-[#B8D4A7] px-[14px] text-[12px] font-semibold text-[#17633E] hover:bg-[#F7FAF3]">Modifier mon profil</button>
+      }
+    </section>
+    @if (editing) {
+      <form (ngSubmit)="saveProfile()" class="mt-[14px] grid gap-[13px] rounded-[12px] border border-[#E9E8E1] bg-white p-[18px] sm:grid-cols-2">
+        <label class="text-[12px] font-semibold text-[#3D463F]">Nom complet<input name="name" [(ngModel)]="profile.name" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">E-mail<input name="email" type="email" [(ngModel)]="profile.email" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Téléphone<input name="phone" [(ngModel)]="profile.phone" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Adresse<input name="address" [(ngModel)]="profile.address" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <button type="submit" class="h-[40px] rounded-[7px] bg-[#187A08] text-[12px] font-semibold text-white sm:col-span-2">Enregistrer</button>
+      </form>
+    }
+    @if (saved) { <p role="status" class="mt-[10px] text-[12px] text-[#17633E]">Profil mis à jour pour cette session.</p> }
+    <section class="mt-[18px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">
+      <div class="flex flex-wrap items-center justify-between gap-[12px]"><h2 class="text-[17px] font-bold text-[#20231F]">Mes informations</h2><a routerLink="/client/commandes" class="text-[12px] font-semibold text-[#187A08] underline">Voir mes commandes</a></div>
+      <dl class="mt-[12px] divide-y divide-[#ECECE7] text-[13px]">
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">E-mail</dt><dd class="text-[#252621]">{{ profile.email }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Téléphone</dt><dd class="text-[#252621]">{{ profile.phone }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Adresse</dt><dd class="text-[#252621]">{{ profile.address }}</dd></div>
+      </dl>
+    </section>
+    <section class="mt-[18px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">
+      <div class="flex items-center justify-between"><h2 class="text-[17px] font-bold text-[#20231F]">Mes favoris</h2><a routerLink="/client/produits" class="text-[12px] font-semibold text-[#187A08] underline">Découvrir les produits</a></div>
+      @for (product of favoriteProducts; track product.name) {
+        <div class="mt-[13px] flex items-center gap-[12px] border-t border-[#ECECE7] pt-[12px]">
+          <img [src]="product.image" [alt]="product.name" class="size-[48px] rounded-[7px] object-cover" />
+          <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="flex-1 text-[13px] font-semibold text-[#252621]">{{ product.name }}</a>
+          <button type="button" (click)="removeFavorite(product.name)" [attr.aria-label]="'Retirer ' + product.name + ' des favoris'" class="text-[12px] text-[#A33D32] hover:underline">Retirer</button>
+        </div>
+      }
+      @if (favoriteProducts.length === 0) { <p class="mt-[12px] border-t border-[#ECECE7] pt-[12px] text-[13px] text-[#68716A]">Vous n’avez pas encore de produit favori.</p> }
+    </section>
+    <a routerLink="/connexion" class="mt-[18px] inline-block text-[12px] font-semibold text-[#A33D32] underline">Se déconnecter</a>
+  </main>
+</div>

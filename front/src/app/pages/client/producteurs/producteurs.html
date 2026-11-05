@@ -1,0 +1,28 @@
+<div class="page-fit min-h-screen bg-[#FBFAF7]">
+  <app-client-header searchPlaceholder="Rechercher un producteur..."></app-client-header>
+  <app-client-nav active="producers"></app-client-nav>
+  <main class="px-[clamp(20px,5vw,72px)] py-[44px]">
+    <p class="text-[13px] font-semibold uppercase tracking-[.12em] text-[#187A08]">Du producteur à votre table</p>
+    <div class="mt-[8px] flex flex-wrap items-end justify-between gap-[18px]">
+      <div><h1 class="text-[30px] font-bold text-[#20231F]">Nos producteurs</h1><p class="mt-[8px] max-w-[620px] text-[15px] leading-6 text-[#68716A]">Découvrez les agriculteurs et les fermes qui proposent des produits frais et locaux.</p></div>
+      <label class="flex h-[44px] w-full max-w-[340px] items-center gap-[10px] rounded-[8px] border border-[#E5E7E1] bg-white px-[13px]">
+        <svg class="size-[18px] text-[#68716A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input [(ngModel)]="searchTerm" aria-label="Rechercher un producteur" placeholder="Nom, ville..." class="min-w-0 flex-1 bg-transparent text-[13px] outline-none" />
+      </label>
+    </div>
+    <section class="mt-[28px] grid grid-cols-1 gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+      @for (producer of producers; track producer.name) {
+        <article class="rounded-[14px] border border-[#E9E8E1] bg-white p-[20px] shadow-[0_3px_12px_rgba(27,45,24,.04)]">
+          <div class="flex items-center gap-[14px]">
+            <img [src]="producer.image" [alt]="producer.name" class="size-[64px] rounded-[10px] object-cover" />
+            <div><h2 class="text-[18px] font-bold text-[#20231F]">{{ producer.name }}</h2><p class="mt-[5px] text-[13px] text-[#68716A]">{{ producer.location }}</p></div>
+          </div>
+          <p class="mt-[17px] min-h-[42px] text-[14px] leading-[1.5] text-[#555E57]">{{ producer.description }}</p>
+          <p class="mt-[12px] text-[12px] font-semibold text-[#187A08]">{{ producer.productCount }} produits proposés</p>
+          <a [routerLink]="['/client/produits']" [queryParams]="{ producer: producer.name }" class="mt-[18px] flex h-[42px] items-center justify-center rounded-[7px] border border-[#B8D4A7] text-[13px] font-semibold text-[#187A08] hover:bg-[#F4F8EF]">Voir ses produits</a>
+        </article>
+      }
+      @if (producers.length === 0) { <p class="col-span-full rounded-[10px] bg-white p-[24px] text-center text-[14px] text-[#68716A]">Aucun producteur ne correspond à votre recherche.</p> }
+    </section>
+  </main>
+</div>

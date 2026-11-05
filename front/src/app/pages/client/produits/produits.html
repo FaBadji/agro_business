@@ -1,0 +1,120 @@
+<div class="page-fit">
+  <!-- Barre supérieure commune -->
+  <app-client-header [compact]="true" searchIcon="filter" searchPlaceholder="Rechercher un produit..."></app-client-header>
+
+  <!-- Fil d'ariane -->
+  <nav class="flex h-[80px] items-center bg-[#FAF7EE] px-[64px]">
+    @for (crumb of breadcrumb; track crumb.label) {
+      @if (crumb.link) {
+        <a [routerLink]="crumb.link" class="text-[clamp(13px,1.5vw,18px)] font-medium text-[#2F2F2A] transition-colors hover:text-primary">{{ crumb.label }}</a>
+      } @else {
+        <span class="text-[clamp(13px,1.5vw,18px)] font-semibold text-[#26261C]">{{ $last ? categoryTitle : crumb.label }}</span>
+      }
+      @if (!$last) {
+        <svg class="mx-[20px] size-[14px] shrink-0 text-[#A8A59C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      }
+    }
+  </nav>
+
+  <!-- Corps -->
+  <div class="flex gap-[42px] px-[56px] pt-[28px]">
+    <!-- Filtres latéraux -->
+    <aside class="w-[240px] shrink-0">
+      <h3 class="text-[clamp(16px,1.5vw,22px)] font-bold text-[#141414]">Catégories</h3>
+
+      <div class="mt-[20px] flex flex-col gap-[5px]">
+        @for (cat of categories; track cat; let i = $index) {
+          <button type="button" (click)="setCategory(i)" class="cat-link h-[50px] w-full rounded-[9px] px-[14px] text-left text-[clamp(14px,1.5vw,19px)] text-[#2F2F2A]" [class.cat-link--active]="i === activeCategoryIndex">
+            {{ cat }}
+          </button>
+        }
+      </div>
+
+      <div class="mt-[28px] border-t border-[#E9E9E4]"></div>
+
+      <h3 class="mt-[28px] text-[clamp(16px,1.5vw,22px)] font-bold text-[#141414]">Filtrer par</h3>
+
+      <p class="mt-[22px] text-[clamp(14px,1.5vw,19px)] font-bold text-[#141414]">Prix</p>
+
+      <div class="mt-[18px] flex flex-col gap-[18px]">
+        @for (filter of priceFilters; track filter; let i = $index) {
+          <label class="flex cursor-pointer items-center gap-[15px]">
+            <input type="checkbox" [(ngModel)]="priceChecks[i]" [name]="'price-' + i" class="price-check h-[20px] w-[20px] shrink-0 appearance-none rounded-[5px] border-[1.5px] border-[#C7C7C1] bg-white cursor-pointer" />
+            <span class="text-[clamp(12px,1.5vw,17px)] text-[#4E4E48]">{{ filter }}</span>
+          </label>
+        }
+      </div>
+
+      <p class="mt-[28px] text-[clamp(14px,1.5vw,19px)] font-bold text-[#141414]">Producteur</p>
+
+      <select [(ngModel)]="producer" name="producer" class="mt-[16px] h-[54px] w-full rounded-[9px] border border-[#E3E1DA] bg-white px-[16px] text-[clamp(12px,1.5vw,17px)] text-[#4A4A44]">
+        <option>Tous les producteurs</option>
+        @for (producerName of producers; track producerName) { <option [value]="producerName">{{ producerName }}</option> }
+      </select>
+    </aside>
+
+    <!-- Liste -->
+    <main class="min-w-0 flex-1">
+      <div class="flex items-center justify-between">
+        <h1 class="text-[clamp(18px,1.5vw,24px)] font-bold text-[#141414]">{{ categoryTitle }}</h1>
+        <div class="flex items-center gap-[14px]">
+          <span class="text-[clamp(13px,1.5vw,18px)] text-[#3B3B35]">Trier par :</span>
+          <select [(ngModel)]="orderBy" name="orderBy" class="h-[54px] w-[168px] rounded-[9px] border border-[#ECEBE6] bg-white px-[18px] text-[clamp(14px,1.5vw,19px)] font-semibold text-[#26261F]">
+            <option>Pertinence</option><option>Prix croissant</option><option>Prix décroissant</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grille produits -->
+      <div class="mt-[32px] grid grid-cols-2 gap-x-[20px] gap-y-[24px] md:grid-cols-3">
+        @for (product of paginatedProducts; track product.name) {
+          <article class="overflow-hidden rounded-[16px] border border-[#ECECE9] bg-white transition-shadow hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)]">
+            <div class="relative">
+              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="block">
+                <img [src]="product.image" [alt]="product.name" class="h-[clamp(160px,18vw,260px)] w-full object-cover" />
+              </a>
+              <button type="button" (click)="toggleFavorite(product.name)" [attr.aria-label]="isFavorite(product.name) ? 'Retirer des favoris' : 'Ajouter aux favoris'" [attr.aria-pressed]="isFavorite(product.name)" class="absolute right-[10px] top-[10px] grid size-[34px] place-items-center rounded-full bg-white/90 text-[22px] leading-none text-[#68716A] shadow-sm hover:text-[#D94C4C]">{{ isFavorite(product.name) ? '♥' : '♡' }}</button>
+            </div>
+            <div class="px-[16px] pb-[14px] pt-[16px]">
+              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="text-[clamp(12px,1.3vw,15px)] font-bold leading-none text-[#141414] hover:text-primary">{{ product.name }}</a>
+              @if (product.promotionPrice) {
+                <p class="mt-[9px] text-[11px] text-[#74776D] line-through">{{ product.price.toLocaleString('fr-FR') }} FCFA</p>
+                <p class="mt-[3px] text-[clamp(11px,1.3vw,14px)] font-bold text-[#187A08]">{{ product.promotionPrice.toLocaleString('fr-FR') }} FCFA / {{ product.unit }}</p>
+              } @else {
+                <p class="mt-[9px] text-[clamp(11px,1.3vw,14px)] text-[#3D3D38]">{{ product.price.toLocaleString('fr-FR') }} FCFA / {{ product.unit }}</p>
+              }
+              <button type="button" (click)="addToCart(product)" class="mt-[15px] flex h-[44px] w-full items-center justify-center gap-[8px] rounded-[9px] bg-primary text-[clamp(11px,1.3vw,14px)] font-medium leading-none text-white transition-colors hover:bg-primary-dark">
+                <span class="leading-none">Ajouter au panier</span>
+                <svg class="size-[clamp(13px,2.5vw,16px)] shrink-0 self-center" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.05 2h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-6.43H5.12"></path>
+                  <circle cx="9.44" cy="19.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                  <circle cx="17.44" cy="19.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                </svg>
+              </button>
+            </div>
+          </article>
+        }
+        @if (filteredProducts.length === 0) {
+          <p class="col-span-full py-[32px] text-center text-[#62645D]">Aucun produit ne correspond à vos filtres.</p>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (pageCount > 1) {
+        <nav aria-label="Pagination des produits" class="mt-[42px] flex items-center justify-center gap-[24px]">
+          @for (page of pages; track page) {
+            <button type="button" (click)="setPage(page)" [attr.aria-current]="currentPage === page ? 'page' : null" [class]="currentPage === page ? 'grid h-[34px] w-[34px] place-items-center rounded-[7px] bg-[#187A08] text-[14px] font-bold text-white' : 'h-[34px] min-w-[24px] text-[14px] font-semibold text-[#26261F] hover:text-[#187A08]'">{{ page }}</button>
+          }
+          <button type="button" (click)="setPage(Math.min(currentPage + 1, pageCount))" [disabled]="currentPage === pageCount" aria-label="Page suivante" class="text-[#DFA324] transition-colors hover:text-[#c18a13] disabled:opacity-40">
+            <svg class="size-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </nav>
+      }
+    </main>
+  </div>
+
+  <!-- Bande de fin de page -->
+  <div class="mt-[58px] h-[clamp(240px,5vw,400px)] bg-[#F3F3F1]"></div>
+</div>

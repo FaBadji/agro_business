@@ -77,4 +77,11 @@ class SignalementController extends Controller
         $signalement->update($data);
         return response()->json($signalement);
     }
+
+    public function show(Signalement $signalement)
+    {
+        $this->authorize('view', $signalement);
+
+        return response()->json($signalement->load('client:id,nom,prenom', 'signale:id,nom,prenom', 'produit:id,nom'));
+    }       
 }

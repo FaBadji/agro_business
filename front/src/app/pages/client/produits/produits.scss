@@ -1,0 +1,44 @@
+/* Page « Liste des produits client » — compléments de style Tailwind. */
+
+/* Lien de la colonne Catégories */
+.cat-link {
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    background-color: #f2f5ec;
+  }
+
+  &--active,
+  &--active:hover {
+    background-color: #ecf4e4;
+    color: #187a08;
+    font-weight: 600;
+  }
+}
+
+/* Case à cocher des filtres de prix */
+.price-check {
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:checked {
+    background-color: #187a08;
+    border-color: #187a08;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #fff;
+    clip-path: polygon(15% 52%, 0 68%, 40% 100%, 100% 20%, 84% 8%, 38% 68%);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &:checked::after {
+    opacity: 1;
+  }
+}

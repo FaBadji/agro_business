@@ -60,6 +60,7 @@ Route::middleware(['auth:sanctum', 'ban'])->group(function () {
 
     // Signalements
     Route::post('/signalements', [SignalementController::class, 'store']);
+    Route::get('/signalements/{signalement}',  [SignalementController::class, 'show']); 
 
     // Admin
     Route::middleware('role:admin')->prefix('admin')->group(function () {

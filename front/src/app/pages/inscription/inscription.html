@@ -1,0 +1,134 @@
+<div class="page-fit">
+  <div class="content-stretch flex flex-col gap-[12px] items-start relative size-full">
+    <div class="bg-[#f9fafb] content-stretch flex flex-col items-start min-h-[900px] relative shrink-0 w-[1440px]">
+      <div class="bg-white border-[#e5e7eb] border-b border-solid content-stretch flex h-[80px] items-center justify-between px-[80px] relative shrink-0 w-[1440px]">
+        <div class="content-stretch flex gap-[12px] items-center relative shrink-0">
+          <img class="brand-mark-image" src="/assets/agro-business-mark.png" alt="" />
+          <span class="brand-copy">
+            <span class="brand-name">AGRO-BUSINESS</span>
+            <span class="brand-tagline">Connecter • Valoriser • Nourrir</span>
+          </span>
+        </div>
+        <div class="content-stretch flex gap-[32px] items-center">
+          <a class="font-medium text-[#4b5563] text-[15px]" routerLink="/">Accueil</a>
+          <span class="font-medium text-[#4b5563] text-[15px]">À propos</span>
+          <span class="font-medium text-[#4b5563] text-[15px]">Produits</span>
+          <span class="font-medium text-[#4b5563] text-[15px]">Blog</span>
+          <span class="font-medium text-[#4b5563] text-[15px]">Contact</span>
+        </div>
+        <div class="content-stretch flex gap-[16px] items-center">
+          <a class="border-[#2e7d32] border-[1.5px] border-solid flex items-center px-[20px] py-[10px] rounded-[8px] text-[#2e7d32] text-[14px]" routerLink="/connexion">Se connecter</a>
+          <a class="bg-[#2e7d32] flex items-center px-[20px] py-[10px] rounded-[8px] text-[14px] text-white" routerLink="/inscription">S'inscrire</a>
+        </div>
+      </div>
+
+      <div class="content-stretch flex gap-[60px] items-center px-[80px] py-[60px] relative shrink-0 w-[1440px]">
+        <div class="content-stretch flex flex-col h-[680px] items-start justify-between overflow-clip p-[40px] relative rounded-[24px] shrink-0 w-[560px]">
+          <div aria-hidden="true" class="absolute inset-0 pointer-events-none rounded-[24px]">
+            <img class="absolute inset-0 max-w-none object-cover rounded-[24px] size-full" src="/assets/inscription/364a6.png" alt="" />
+            <div class="absolute bg-[rgba(27,94,32,0.2)] inset-0 rounded-[24px]"></div>
+          </div>
+          <div class="content-stretch flex flex-col gap-[12px] items-start relative text-white w-full">
+            <p class="font-extrabold text-[24px] w-full">Valorisons nos terres locales</p>
+            <p class="font-normal leading-[1.4] opacity-90 text-[15px] w-full">En rejoignant Agro-Business, vous soutenez directement les agriculteurs locaux et accédez à des produits d'une fraîcheur inégalée.</p>
+          </div>
+        </div>
+
+        <section class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-col gap-[24px] items-start p-[40px] relative rounded-[24px] shrink-0 w-[660px]">
+          <div class="content-stretch flex flex-col gap-[8px] items-start w-full">
+            <p class="font-extrabold text-[#111827] text-[32px] w-full">Créer un compte</p>
+            <p class="font-normal text-[#4b5563] text-[16px] w-full">Rejoignez la communauté Agro-Business</p>
+          </div>
+
+          <form #registrationForm="ngForm" (ngSubmit)="register(registrationForm)" novalidate class="content-stretch flex flex-col gap-[18px] items-start w-full">
+            <div class="content-stretch flex gap-[20px] items-start w-full">
+              <div class="content-stretch flex flex-[1_0_0] flex-col gap-[16px] min-w-px">
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Nom complet</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                    <img class="size-[20px]" src="/assets/inscription/1832c.svg" alt="" />
+                    <input class="auth-input" name="fullName" [(ngModel)]="form.fullName" required minlength="2" autocomplete="name" placeholder="Mamadou Diop">
+                  </span>
+                </label>
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Adresse</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                    <img class="size-[20px]" src="/assets/inscription/address.svg" alt="" />
+                    <input class="auth-input" name="address" [(ngModel)]="form.address" required autocomplete="street-address" placeholder="Dakar">
+                  </span>
+                </label>
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Téléphone</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                    <img class="size-[20px]" src="/assets/inscription/f7741.svg" alt="" />
+                    <input class="auth-input" name="phone" [(ngModel)]="form.phone" required type="tel" autocomplete="tel" placeholder="77 123 45 67">
+                  </span>
+                </label>
+              </div>
+              <div class="content-stretch flex flex-[1_0_0] flex-col gap-[16px] min-w-px">
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Mot de passe</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                    <img class="size-[20px]" src="/assets/inscription/505f1.svg" alt="" />
+                    <input class="auth-input" name="password" [(ngModel)]="form.password" required minlength="8" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="••••••••">
+                    <button class="auth-eye" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                      <img class="size-[20px]" src="/assets/inscription/0c79e.svg" alt="" />
+                    </button>
+                  </span>
+                </label>
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Confirmer le mot de passe</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                    <img class="size-[20px]" src="/assets/inscription/505f1.svg" alt="" />
+                    <input class="auth-input" name="confirmPassword" [(ngModel)]="form.confirmPassword" required [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="••••••••">
+                    <button class="auth-eye" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                      <img class="size-[20px]" src="/assets/inscription/0c79e.svg" alt="" />
+                    </button>
+                  </span>
+                </label>
+                <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+                  <span class="font-semibold text-[#111827] text-[14px]">Vous êtes</span>
+                  <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex items-center px-[16px] py-[12px] rounded-[10px] w-full">
+                    <select class="auth-input" name="role" [(ngModel)]="form.role">
+                      <option value="Producteur">Producteur</option>
+                      <option value="Client">Client</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="content-stretch flex flex-col gap-[10px] items-start w-full">
+              <p class="font-semibold text-[#111827] text-[14px] w-full">Sélectionnez votre profil d'activité</p>
+              <div class="content-stretch flex gap-[12px] items-start w-full">
+                <button type="button" class="auth-role-card" [class.auth-role-selected]="form.role === 'Producteur'" (click)="form.role = 'Producteur'">
+                  <img class="size-[20px]" src="/assets/inscription/2e9cd.svg" alt="" /><span>Producteur</span>
+                </button>
+                <button type="button" class="auth-role-card" [class.auth-role-selected]="form.role === 'Client'" (click)="form.role = 'Client'">
+                  <img class="size-[20px]" src="/assets/inscription/b20e8.svg" alt="" /><span>Client</span>
+                </button>
+              </div>
+            </div>
+
+            <label class="content-stretch flex gap-[10px] items-center w-full">
+              <input class="auth-checkbox" type="checkbox" name="acceptedTerms" [(ngModel)]="form.acceptedTerms" required>
+              <span class="font-normal text-[#4b5563] text-[13px]">J'accepte les <a class="text-[#2e7d32] underline" href="#conditions" (click)="showTermsNotice($event)">Conditions d'utilisation</a> et la Politique de confidentialité</span>
+            </label>
+
+            <div *ngIf="successMessage" class="auth-feedback auth-success" role="status">
+              {{ successMessage }} <a routerLink="/connexion">Se connecter</a>
+            </div>
+            <p *ngIf="errorMessage" class="auth-feedback auth-error" role="alert">{{ errorMessage }}</p>
+            <p *ngIf="form.confirmPassword && form.password !== form.confirmPassword" class="auth-feedback auth-error" role="alert">Les mots de passe ne correspondent pas.</p>
+            <button class="bg-[#2e7d32] flex items-center justify-center py-[14px] rounded-[10px] text-[16px] text-white w-full" type="submit">S'inscrire</button>
+          </form>
+
+          <p class="font-normal text-[#4b5563] text-[14px] text-center w-full">
+            Vous avez déjà un compte ?
+            <a class="font-bold text-[#2e7d32] underline" routerLink="/connexion">Se connecter</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

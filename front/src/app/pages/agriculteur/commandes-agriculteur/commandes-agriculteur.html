@@ -1,0 +1,60 @@
+<app-farmer-shell activePage="orders" title="Mes commandes">
+  <section class="mx-auto max-w-[1440px]">
+    <p class="text-[clamp(11px,1.5vw,13px)] text-[#6E7A72]">Gérez vos commandes en temps réel</p>
+    <h2 class="mt-[4px] text-[clamp(20px,1.5vw,27px)] font-bold leading-tight text-[#1B6842] sm:text-[clamp(22px,1.5vw,30px)]">Mes commandes</h2>
+
+    <div class="mt-[26px] grid grid-cols-2 gap-[8px] sm:grid-cols-4 sm:gap-[10px] xl:gap-[16px]">
+      <article class="rounded-[18px] border border-[#E5EAE6] bg-white p-[10px] shadow-[0_4px_14px_rgba(25,52,35,0.05)] sm:p-[12px] xl:p-[18px]"><span class="grid size-[clamp(24px,3vw,40px)] place-items-center rounded-full bg-[#FFF4E5] text-[#EF8516]">◇</span><p class="mt-[12px] text-[clamp(15px,1.5vw,25px)] font-bold text-[#E78314]">{{ pendingCount }}</p><p class="text-[clamp(9px,1.2vw,13px)] text-[#66716A]">En attente</p></article>
+      <article class="rounded-[18px] border border-[#E5EAE6] bg-white p-[10px] shadow-[0_4px_14px_rgba(25,52,35,0.05)] sm:p-[12px] xl:p-[18px]"><span class="grid size-[clamp(24px,3vw,40px)] place-items-center rounded-full bg-[#E9F5EC] text-[#17633E]">◇</span><p class="mt-[12px] text-[clamp(15px,1.5vw,25px)] font-bold text-[#17633E]">{{ acceptedCount }}</p><p class="text-[clamp(9px,1.2vw,13px)] text-[#66716A]">Confirmées</p></article>
+      <article class="rounded-[18px] bg-[#17633E] p-[10px] text-white shadow-[0_8px_20px_rgba(22,87,54,0.16)] sm:p-[12px] xl:p-[18px]"><span class="grid size-[clamp(24px,3vw,40px)] place-items-center rounded-full bg-white/15">◉</span><p class="mt-[12px] text-[clamp(11px,1.2vw,22px)] font-bold">245 000 FCFA</p><p class="text-[clamp(9px,1.2vw,13px)] text-white/70">de ventes ce mois</p></article>
+      <article class="rounded-[18px] border border-[#E5EAE6] bg-white p-[10px] shadow-[0_4px_14px_rgba(25,52,35,0.05)] sm:p-[12px] xl:p-[18px]"><span class="grid size-[clamp(24px,3vw,40px)] place-items-center rounded-full bg-[#E9F5EC] text-[#17633E]">◇</span><p class="mt-[12px] text-[clamp(15px,1.5vw,25px)] font-bold text-[#17633E]">{{ orders.length }}</p><p class="text-[clamp(9px,1.2vw,13px)] text-[#66716A]">Commandes affichées</p></article>
+    </div>
+
+    <section class="mt-[28px] rounded-[18px] border border-[#E4EAE5] bg-white p-[16px] shadow-[0_4px_16px_rgba(25,52,35,0.05)] sm:p-[22px]">
+      <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[14px]">
+        <h3 class="flex items-center gap-[10px] text-[clamp(13px,1.5vw,18px)] font-bold text-[#17633E]"><span class="size-[10px] rounded-full bg-[#17633E]"></span>Liste des commandes</h3>
+        <div class="flex flex-wrap gap-[7px]" role="tablist" aria-label="Filtrer les commandes">
+          @for (tab of tabs; track tab) {
+            <button type="button" (click)="setTab(tab)" role="tab" [attr.aria-selected]="activeTab === tab" class="rounded-full border px-[13px] py-[7px] text-[clamp(11px,1.5vw,12px)] font-semibold transition-colors" [class.orders-tab-active]="activeTab === tab">{{ tab }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-[12px] border border-[#E2E9E3]">
+        <div class="min-w-[800px]">
+          <div class="grid grid-cols-[1.35fr_1.15fr_1fr_.75fr_1.7fr] bg-[#F0F8F3] px-[14px] py-[12px] text-[clamp(11px,1.5vw,11px)] font-bold uppercase tracking-wide text-[#216A46]"><span>Produit</span><span>Client</span><span>Type</span><span>Quantité</span><span>Actions</span></div>
+          @for (order of filteredOrders; track order.product) {
+            <div class="grid min-h-[74px] grid-cols-[1.35fr_1.15fr_1fr_.75fr_1.7fr] items-center border-t border-[#EDF0ED] px-[14px] py-[10px] text-[clamp(11px,1.5vw,13px)]">
+              <div class="flex items-center gap-[12px]"><span class="grid size-[clamp(31px,4vw,42px)] place-items-center rounded-[9px] border border-[#A8D9CB] bg-[#F3FAF6] text-[clamp(16px,1.5vw,22px)] text-[#17633E]">▦</span><div><p class="font-bold">{{ order.product }}</p><span class="inline-flex mt-[3px] rounded-full border px-[8px] py-[2px] text-[clamp(11px,1.5vw,10px)]" [class.order-status-new]="order.state === 'Nouvelle'" [class.order-status-confirmed]="order.state === 'Confirmée'">{{ order.state }}</span></div></div>
+              <span class="flex items-center gap-[8px] text-[#657168]"><img [src]="order.clientImage" alt="" class="size-[clamp(20px,4vw,27px)] rounded-full object-cover"/>{{ order.client }}</span>
+              <span class="w-fit rounded-[6px] bg-[#EEF7F2] px-[10px] py-[5px] font-medium text-[#216A46]" [class.consumer-tag]="order.type === 'Consommateur'">{{ order.type }}</span>
+              <strong>{{ order.quantity }}</strong>
+              <div class="flex flex-wrap items-center gap-[8px]">
+                @if (order.state === 'Nouvelle') {
+                  <button type="button" (click)="refuse(order)" class="h-[36px] rounded-[8px] border border-[#E1E5E2] px-[13px] text-[clamp(11px,1.5vw,12px)] font-semibold text-[#66716A] hover:bg-[#F5F6F5]">Refuser</button>
+                  <button type="button" (click)="accept(order)" class="h-[36px] rounded-[8px] bg-[#17633E] px-[15px] text-[clamp(11px,1.5vw,12px)] font-semibold text-white hover:bg-[#105433]">Accepter</button>
+                } @else if (order.state === 'Confirmée') {
+                  <span class="rounded-full border border-[#A8D7B8] bg-[#EAF5EE] px-[13px] py-[8px] text-[clamp(11px,1.5vw,12px)] font-bold text-[#17633E]">Confirmée ✓</span>
+                } @else {
+                  <span class="rounded-full px-[13px] py-[8px] text-[clamp(11px,1.5vw,12px)] font-semibold text-[#657168]" [class.order-status-other]="true">{{ order.state }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (filteredOrders.length === 0) {
+            <p class="px-[16px] py-[26px] text-center text-[clamp(11px,1.5vw,13px)] text-[#66716A]">Aucune commande dans cet onglet.</p>
+          }
+          <div class="flex h-[46px] items-center justify-center border-t border-[#EDF0ED] bg-[#F8FBF8] text-[clamp(11px,1.5vw,12px)] font-semibold text-[#17633E]">{{ filteredOrders.length }} commandes affichées · Onglet actif : {{ activeTab }}</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="mt-[24px] flex flex-wrap items-center justify-between gap-[12px] rounded-[13px] border border-[#AED8CD] bg-[#F0F9F5] px-[18px] py-[14px]">
+      <div class="flex items-center gap-[12px]"><span class="grid size-[clamp(27px,4vw,36px)] place-items-center rounded-[8px] bg-[#17633E] text-[clamp(13px,1.5vw,18px)] font-bold text-white">A</span><div><p class="text-[clamp(11px,1.5vw,13px)] font-bold text-[#17633E]">Espace Producteur — AGRO-BUSINESS</p><p class="text-[clamp(11px,1.5vw,11px)] text-[#66716A]">Toutes vos commandes sont sécurisées et traitées directement entre vous et vos clients.</p></div></div>
+      <button type="button" (click)="showHelp = !showHelp" [attr.aria-expanded]="showHelp" class="h-[36px] rounded-[8px] bg-[#17633E] px-[16px] text-[clamp(11px,1.5vw,12px)] font-semibold text-white hover:bg-[#105433]">{{ showHelp ? 'Fermer l’aide' : 'Centre d’aide →' }}</button>
+    </aside>
+    @if (showHelp) {
+      <p role="status" class="mt-[10px] rounded-[10px] bg-white p-[14px] text-[12px] text-[#536259]">Acceptez ou refusez les nouvelles commandes depuis cette page. Pour modifier vos coordonnées, ouvrez <a routerLink="/agriculteur/profil" class="font-semibold text-[#17633E] underline">Mon profil</a>.</p>
+    }
+  </section>
+</app-farmer-shell>

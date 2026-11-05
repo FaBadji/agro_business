@@ -1,0 +1,18 @@
+.farmer-field {
+  height: 42px;
+  width: 100%;
+  border: 1px solid #e1e6e2;
+  border-radius: 8px;
+  background: #fffdfa;
+  padding: 0 14px;
+  color: #27322b;
+  font-size: 13px;
+  outline: none;
+}
+
+.farmer-field:focus {
+  border-color: #77b392;
+  box-shadow: 0 0 0 3px rgba(23, 99, 62, .08);
+}
+
+.farmer-label { display: block; margin-bottom: 7px; font-size: 11px; font-weight: 700; color: #25332a; }

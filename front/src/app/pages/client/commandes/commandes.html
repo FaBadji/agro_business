@@ -1,0 +1,71 @@
+<div class="page-fit min-h-screen bg-[#F7F7F5]">
+  <app-client-header [compact]="true" searchIcon="search" searchPlaceholder="Rechercher un produit..."></app-client-header>
+
+  <main class="min-h-[clamp(312px,5vw,520px)] rounded-b-[5px] bg-white px-[40px] pb-[30px] pt-[28px]">
+    <h1 class="text-[clamp(20px,1.5vw,27px)] font-bold leading-tight text-[#252621]">Mes commandes</h1>
+
+    <nav aria-label="Filtrer les commandes" class="mt-[28px] flex items-center gap-[94px] border-b border-transparent px-[18px]">
+      @for (filter of filters; track filter) {
+        <button type="button" (click)="setFilter(filter)" class="relative h-[48px] text-[clamp(12px,1.5vw,17px)] font-semibold transition-colors" [style.color]="activeFilter === filter ? '#187A08' : '#676961'">
+          {{ filter }}
+          @if (activeFilter === filter) {
+            <span class="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"></span>
+          }
+        </button>
+      }
+    </nav>
+
+    <section aria-label="Historique des commandes" class="mt-[32px] overflow-x-auto">
+      <div class="min-w-[900px]">
+        <div class="grid grid-cols-[2fr_2fr_3fr_2fr_1.5fr] items-center px-[12px] pb-[14px] text-[clamp(12px,1.5vw,16px)] font-bold text-[#30312C]">
+          <span>Commande</span><span>Date</span><span>Statut</span><span>Montant</span><span>Action</span>
+        </div>
+
+        @for (order of visibleOrders; track order.reference) {
+          <div class="grid min-h-[70px] grid-cols-[2fr_2fr_3fr_2fr_1.5fr] items-center border-b border-[#E7E7E2] px-[12px] text-[clamp(12px,1.5vw,16px)] font-semibold text-[#2D2E29]">
+            <span>{{ order.reference }}</span>
+            <span>{{ order.date }}</span>
+            <span>
+              @if (order.status === 'En cours de livraison') {
+                <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#E4F0FF] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#3D6F9F]">
+                  <svg class="size-[clamp(15px,4vw,21px)] text-[#4C9ADB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3zM15 10h4l3 4v4h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg>
+                  En cours de livraison
+                </span>
+              } @else if (order.status === 'Livrée') {
+                <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#EDF5E5] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#4B8E37]">
+                  <svg class="size-[clamp(15px,4vw,21px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+                  Livrée
+                </span>
+              } @else {
+                <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#FDEDEA] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#E34B4B]">
+                  <svg class="size-[clamp(15px,4vw,21px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+                  Annulée
+                </span>
+              }
+            </span>
+            <span>{{ order.amount }}</span>
+            <button type="button" (click)="toggleDetails(order)" [attr.aria-expanded]="selectedOrder === order" class="h-[42px] w-[138px] rounded-[5px] border border-[#B5D2A5] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#4D8C37] transition-colors hover:bg-[#F6FAF3]">{{ selectedOrder === order ? 'Masquer détails' : 'Voir détails' }}</button>
+          </div>
+          @if (selectedOrder === order) {
+            <div class="border-b border-[#E7E7E2] bg-[#F8FBF5] px-[12px] py-[12px] text-[13px] text-[#454640]">Articles : {{ order.items }}</div>
+          }
+        }
+      </div>
+    </section>
+  </main>
+
+  <footer class="grid min-h-[clamp(80px,5vw,104px)] grid-cols-3 items-center gap-[20px] bg-[#F0F4E8] px-[30px] text-[#272923]">
+    <div class="flex items-center gap-[18px]">
+      <svg class="size-[clamp(27px,4vw,36px)] shrink-0 text-[#4A9138]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
+      <div><p class="text-[clamp(12px,1.5vw,17px)] font-bold">Des produits frais et locaux</p><p class="mt-[4px] text-[clamp(11px,1.5vw,14px)]">Soutenez nos agriculteurs et consommez sainement.</p></div>
+    </div>
+    <div class="flex items-center gap-[18px]">
+      <svg class="size-[clamp(25px,4vw,34px)] shrink-0 text-[#4A9138]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><p class="text-[clamp(12px,1.5vw,17px)] font-bold">Paiement 100% sécurisé</p><p class="mt-[4px] text-[clamp(11px,1.5vw,14px)]">Vos transactions sont protégées.</p></div>
+    </div>
+    <div class="flex items-center gap-[18px]">
+      <svg class="size-[clamp(25px,4vw,34px)] shrink-0 text-[#4A9138]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M5 14h2v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2Zm14 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2Z"/></svg>
+      <div><p class="text-[clamp(12px,1.5vw,17px)] font-bold">Besoin d’aide ?</p><p class="mt-[4px] text-[clamp(11px,1.5vw,14px)]">Notre équipe est disponible pour vous accompagner.</p></div>
+    </div>
+  </footer>
+</div>

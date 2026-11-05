@@ -31,11 +31,10 @@ class AuthController extends Controller
         $data['role_id'] = Role::where('nom', $roleName)->value('id');
 
         $user = User::create($data);
-        $token = $user->createToken('api-token')->plainTextToken;
-
+       
         return response()->json([
             'user' => $user, 
-            'token' => $token],
+            ],
              201);
     }
 

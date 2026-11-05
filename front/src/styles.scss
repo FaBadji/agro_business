@@ -1,1 +1,78 @@
-/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { overflow-x: hidden; }
+.page-fit { width: 1440px; margin: 0; transform-origin: top left; transform: scale(min(1, calc(100vw / 1440px))); }
+.brand-mark-image { width: 40px; height: 40px; display: block; flex: 0 0 auto; border-radius: 12px; object-fit: cover; object-position: center; }
+.brand-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.brand-name { color: #1b5e20; font-size: 18px; font-weight: 800; line-height: 1.1; }
+.brand-tagline { color: #4b5563; font-size: 10px; font-weight: 500; line-height: 1.2; }
+.brand-copy-light .brand-name { color: #fff; }
+.brand-copy-light .brand-tagline { color: #e8f5e9; }
+
+[routerLink], button, [role="button"] { cursor: pointer; }
+
+.auth-input {
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 0%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #4b5563;
+  font: inherit;
+}
+.auth-input::placeholder { color: #9ca3af; opacity: 1; }
+.auth-eye {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.auth-role-card {
+  min-width: 0;
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: #f9fafb;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+}
+.auth-role-card.auth-role-selected {
+  border-color: #2e7d32;
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.auth-checkbox { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #2e7d32; }
+.auth-feedback { margin: 0; font-size: 12px; line-height: 1.45; }
+.auth-success { color: #187a08; }
+.auth-error { color: #b42318; }
+.auth-success a { margin-left: 6px; color: #00432f; font-weight: 700; text-decoration: underline; }
+.auth-text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2e7d32;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+}
+.auth-google-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}

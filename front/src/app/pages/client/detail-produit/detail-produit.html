@@ -1,0 +1,79 @@
+<div class="page-fit bg-white">
+  <app-client-header [compact]="true" searchIcon="filter" searchPlaceholder="Rechercher un produit..."></app-client-header>
+
+  <nav class="flex h-[80px] items-center bg-[#FAF7EE] px-[52px] text-[clamp(14px,1.6vw,15px)] text-[#30302A]">
+    <a routerLink="/client" class="hover:text-primary">Accueil</a>
+    <svg class="mx-[20px] size-[14px] text-[#929087]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6" /></svg>
+    <a routerLink="/client/produits" [queryParams]="{ category: product.category }" class="hover:text-primary">{{ product.category }}</a>
+    <svg class="mx-[20px] size-[14px] text-[#929087]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6" /></svg>
+    <span class="font-semibold">{{ product.name }}</span>
+  </nav>
+
+  <main class="px-[52px] pb-[70px] pt-[46px]">
+    <section class="grid grid-cols-1 gap-[32px] lg:grid-cols-[min(660px,100%)_1fr] lg:gap-[64px]">
+      <div>
+        <div class="relative h-[clamp(300px,42vw,447px)] overflow-hidden rounded-[10px]">
+          <img [src]="currentImage" [alt]="product.name" class="h-full w-full object-cover" />
+          <button type="button" (click)="toggleFavorite()" [attr.aria-pressed]="isFavorite" aria-label="Ajouter aux favoris" class="absolute right-[20px] top-[20px] grid size-[clamp(44px,5vw,44px)] place-items-center rounded-full bg-white/90 text-[clamp(24px,2.6vw,25px)] leading-none text-[#d94c4c] shadow-sm">{{ isFavorite ? '♥' : '♡' }}</button>
+        </div>
+        <div class="mt-[30px] flex items-center justify-center gap-[18px]">
+          <button type="button" (click)="changeImage(-1)" aria-label="Image précédente" class="text-[clamp(22px,2.4vw,24px)] text-[#E7A923]">‹</button>
+          @for (image of galleryImages; track image; let i = $index) {
+            <button type="button" (click)="galleryIndex = i" [attr.aria-label]="'Afficher l’image ' + (i + 1)" [attr.aria-pressed]="galleryIndex === i" class="rounded-[8px]">
+              <img [src]="image" [alt]="product.name + ', vue ' + (i + 1)" class="h-[clamp(84px,10vw,96px)] w-[clamp(84px,10vw,96px)] rounded-[8px] object-cover" [class.ring-2]="galleryIndex === i" [class.ring-primary]="galleryIndex === i" />
+            </button>
+          }
+          <button type="button" (click)="changeImage(1)" aria-label="Image suivante" class="text-[clamp(22px,2.4vw,24px)] text-primary">›</button>
+        </div>
+      </div>
+
+      <div class="pt-[6px]">
+        <h1 class="text-[clamp(26px,3vw,29px)] font-bold leading-tight text-[#242521]">{{ product.name }}</h1>
+        <p class="mt-[28px] text-[clamp(17px,1.8vw,18px)] font-semibold text-[#252622]">Producteur : {{ product.producer }}</p>
+        <p class="mt-[24px] flex items-center gap-[12px] text-[clamp(15px,1.7vw,16px)] text-[#6F9C38]">
+          <span class="text-[clamp(22px,2.2vw,22px)] leading-none text-[#E8A51B]">☆</span> 4,6 (32 avis)
+        </p>
+        <p class="mt-[30px] text-[clamp(24px,2.6vw,25px)] font-bold text-[#438A35]">{{ effectivePrice.toLocaleString('fr-FR') }} FCFA / {{ product.unit }}</p>
+        @if (product.promotionPrice) {
+          <p class="mt-[5px] text-[14px] text-[#74776D] line-through">{{ product.price.toLocaleString('fr-FR') }} FCFA / {{ product.unit }}</p>
+        }
+        <p class="mt-[28px] max-w-[600px] text-[clamp(18px,2vw,18px)] leading-[1.5] text-[#30312C]">Produit frais récolté localement avec soin par nos agriculteurs.</p>
+
+        <ul class="mt-[26px] space-y-[16px] text-[clamp(16px,1.8vw,17px)] text-[#444640]">
+          <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">♧</span> Origine : Saint-Louis, Sénégal</li>
+          <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">◇</span> Disponible en stock</li>
+          <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">♧</span> Livraison en 24h – 48h</li>
+        </ul>
+
+        <p class="mt-[56px] text-[clamp(18px,2vw,18px)] font-bold text-[#2C2D29]">Quantité</p>
+        <div class="mt-[20px] flex h-[clamp(44px,4vw,44px)] items-center border border-[#E7E7E3] text-[clamp(14px,1.6vw,15px)] font-semibold">
+          <button type="button" aria-label="Diminuer la quantité" (click)="decreaseQuantity()" class="h-full w-[clamp(64px,7vw,72px)] border-r border-[#E7E7E3] hover:bg-[#F7F8F4]">−</button>
+          <span class="flex-1 text-center">{{ quantity }} kg</span>
+          <button type="button" aria-label="Augmenter la quantité" (click)="increaseQuantity()" class="h-full w-[clamp(64px,7vw,72px)] border-l border-[#E7E7E3] hover:bg-[#F7F8F4]">+</button>
+        </div>
+        <button type="button" (click)="addToCart()" class="mt-[22px] flex h-[clamp(48px,4vw,48px)] w-full items-center justify-center gap-[14px] rounded-[5px] bg-primary text-[clamp(16px,1.8vw,17px)] font-semibold text-white hover:bg-primary-dark">
+          <svg class="size-[clamp(16px,4vw,22px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2l2.6 12.1a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 8H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          Ajouter au panier
+        </button>
+        <button type="button" (click)="addToCart(true)" class="mt-[24px] flex h-[clamp(48px,4vw,48px)] w-full items-center justify-center gap-[14px] rounded-[5px] border border-[#B8D4A7] text-[clamp(15px,1.7vw,16px)] font-semibold text-[#4D8C37] hover:bg-[#F7FAF3]">
+          <span class="text-[clamp(20px,2.2vw,20px)] text-[#E8A51B]">ϟ</span> Acheter maintenant
+        </button>
+      </div>
+    </section>
+
+    <section class="mt-[36px] border-t border-[#E9E9E5] pt-[34px]">
+      <h2 class="text-[clamp(18px,2vw,18px)] font-bold text-[#272823]">Description</h2>
+      <p class="mt-[28px] text-[clamp(16px,1.8vw,17px)] leading-[1.55] text-[#454640]">Chaque produit est récolté avec soin par nos agriculteurs locaux pour vous garantir fraîcheur et qualité.</p>
+    </section>
+
+    <section class="mt-[56px]">
+      <h2 class="text-[clamp(18px,2vw,18px)] font-bold text-[#272823]">Producteur</h2>
+      <div class="mt-[28px] flex h-auto min-h-[clamp(80px,5vw,100px)] items-center rounded-[9px] border border-[#E7E7E3] px-[32px]">
+        <img src="assets/maquette/avatar.jpg" alt="Ferme NDIAW" class="size-[clamp(72px,8vw,82px)] rounded-[8px] object-cover" />
+        <div class="ml-[28px]"><p class="text-[clamp(18px,2vw,18px)] font-bold text-[#2E302B]">Ferme NDIAW</p><p class="mt-[8px] text-[clamp(14px,1.6vw,15px)] text-[#6A6C65]">Saint-Louis, Sénégal</p></div>
+        <a routerLink="/client/produits" class="ml-auto flex h-[58px] w-[min(100%,360px)] items-center justify-center rounded-[5px] border border-[#B8D4A7] text-[clamp(14px,1.6vw,15px)] font-semibold text-[#4C8D38] hover:bg-[#F7FAF3]">Voir les autres produits</a>
+        <span class="ml-[34px] text-[clamp(19px,1.5vw,26px)] text-[#E8A51B]">›</span>
+      </div>
+    </section>
+  </main>
+</div>

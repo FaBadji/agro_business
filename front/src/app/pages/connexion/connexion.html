@@ -1,0 +1,79 @@
+<div class="page-fit">
+  <div class="content-stretch flex flex-col gap-[12px] items-start relative size-full">
+    <div class="bg-white content-stretch flex items-start min-h-[750px] relative shrink-0 w-[1440px]">
+      <section class="content-stretch flex flex-col h-[750px] items-start justify-between px-[80px] py-[60px] relative shrink-0 w-[720px]">
+        <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
+          <img class="absolute inset-0 max-w-none object-cover size-full" src="/assets/connexion/7e97b.png" alt="" />
+          <div class="absolute bg-[rgba(27,94,32,0.8)] inset-0"></div>
+        </div>
+        <a class="content-stretch flex gap-[12px] items-center relative shrink-0" routerLink="/" aria-label="Agro-Business, accueil">
+          <img class="brand-mark-image" src="/assets/agro-business-mark.png" alt="" />
+          <span class="brand-copy brand-copy-light">
+            <span class="brand-name">AGRO-BUSINESS</span>
+            <span class="brand-tagline">Connecter • Valoriser • Nourrir</span>
+          </span>
+        </a>
+        <div class="content-stretch flex flex-col gap-[16px] items-start relative w-full">
+          <p class="font-extrabold leading-[1.2] text-[40px] text-white w-full">Bienvenue de retour !</p>
+          <p class="font-normal leading-[1.5] opacity-90 text-[#e8f5e9] text-[18px] w-full">Connectez-vous à votre compte pour continuer à gérer vos produits et commandes.</p>
+        </div>
+        <div class="h-[100px] relative w-full"></div>
+      </section>
+
+      <main class="content-stretch flex flex-col h-[750px] items-center justify-between px-[100px] py-[80px] relative shrink-0 w-[720px]">
+        <section class="content-stretch flex flex-col gap-[32px] items-start relative shrink-0 w-[480px]">
+          <div class="content-stretch flex flex-col gap-[8px] items-start w-full">
+            <p class="font-extrabold text-[#111827] text-[32px] w-full">Connexion</p>
+            <p class="font-normal text-[#4b5563] text-[16px] w-full">Heureux de vous revoir parmi nous</p>
+          </div>
+
+          <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" novalidate class="content-stretch flex flex-col gap-[20px] items-start w-full">
+            <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+              <span class="font-semibold text-[#111827] text-[14px]">Téléphone</span>
+              <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                <img class="size-[20px]" src="/assets/inscription/f7741.svg" alt="" />
+                <input class="auth-input" name="identifier" [(ngModel)]="form.identifier" required autocomplete="tel" placeholder="77 123 45 67">
+              </span>
+            </label>
+            <label class="content-stretch flex flex-col gap-[8px] items-start w-full">
+              <span class="font-semibold text-[#111827] text-[14px]">Mot de passe</span>
+              <span class="bg-white border border-[#e5e7eb] border-solid content-stretch flex gap-[12px] items-center px-[16px] py-[14px] rounded-[10px] w-full">
+                <img class="size-[20px]" src="/assets/connexion/505f1.svg" alt="" />
+                <input class="auth-input" name="password" [(ngModel)]="form.password" required [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" placeholder="••••••••">
+                <button class="auth-eye" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                  <img class="size-[20px]" src="/assets/connexion/0c79e.svg" alt="" />
+                </button>
+              </span>
+            </label>
+
+            <div class="content-stretch flex items-center justify-between w-full">
+              <label class="content-stretch flex gap-[8px] items-center">
+                <input class="auth-checkbox" type="checkbox" name="rememberMe" [(ngModel)]="rememberMe">
+                <span class="font-normal text-[#4b5563] text-[14px]">Se souvenir de moi</span>
+              </label>
+              <button class="auth-text-button" type="button" (click)="showPasswordHelp()">Mot de passe oublié ?</button>
+            </div>
+
+            <p *ngIf="successMessage" class="auth-feedback auth-success" role="status">{{ successMessage }}</p>
+            <p *ngIf="errorMessage" class="auth-feedback auth-error" role="alert">{{ errorMessage }}</p>
+            <button class="bg-[#2e7d32] flex items-center justify-center py-[14px] rounded-[10px] text-[16px] text-white w-full" type="submit">Se connecter</button>
+          </form>
+
+          <div class="content-stretch flex gap-[12px] items-center w-full">
+            <span class="bg-[#e5e7eb] flex-[1_0_0] h-px"></span>
+            <span class="font-normal text-[#9ca3af] text-[13px]">ou</span>
+            <span class="bg-[#e5e7eb] flex-[1_0_0] h-px"></span>
+          </div>
+          <button class="auth-google-button" type="button" (click)="showGoogleNotice()">
+            <img class="size-[20px]" src="/assets/connexion/bab26.svg" alt="" />
+            <span class="font-semibold text-[#111827] text-[15px]">Continuer avec Google</span>
+          </button>
+          <p class="font-normal text-[#4b5563] text-[14px] text-center w-full">
+            Vous n'avez pas de compte ?
+            <a class="font-bold text-[#2e7d32] underline" routerLink="/inscription">S'inscrire</a>
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>

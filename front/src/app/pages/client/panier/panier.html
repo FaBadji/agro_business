@@ -1,0 +1,61 @@
+<div class="page-fit bg-white">
+  <app-client-header [compact]="true" searchIcon="search" searchPlaceholder="Rechercher un produit..."></app-client-header>
+
+  <main class="px-[40px] pb-[46px] pt-[24px]">
+    <div class="grid grid-cols-1 gap-[24px] lg:grid-cols-[1fr_360px] lg:gap-[36px]">
+      <section>
+        <h1 class="text-[clamp(22px,2.4vw,24px)] font-bold text-[#252621]">Mon panier</h1>
+        <div class="mt-[24px] grid grid-cols-[2.1fr_1fr_1.1fr_1fr_44px] items-center border-b border-[#ECECE7] pb-[16px] text-[clamp(13px,1.4vw,13px)] font-semibold text-[#30312C]">
+          <span>Produit</span><span>Prix</span><span>Quantité</span><span>Sous-total</span><span></span>
+        </div>
+
+        @if (items.length === 0) {
+          <p class="border-b border-[#E8E8E3] py-[28px] text-[14px] text-[#62645D]">Votre panier est vide.</p>
+        }
+        @for (item of items; track item.name) {
+          <div class="grid min-h-[94px] grid-cols-[2.1fr_1fr_1.1fr_1fr_44px] items-center border-b border-[#E8E8E3] text-[clamp(13px,1.4vw,13px)] text-[#292A26]">
+            <div class="flex items-center gap-[22px]">
+              <img [src]="item.image" [alt]="item.name" class="h-[clamp(48px,5vw,53px)] w-[clamp(42px,4.5vw,46px)] rounded-[5px] object-cover" />
+              <div><p class="font-semibold">{{ item.name }}</p><p class="mt-[5px] text-[clamp(12px,1.2vw,12px)] text-[#62645D]">{{ item.unitLabel }}</p></div>
+            </div>
+            <span class="font-medium">{{ formatPrice(item.unitPrice) }}</span>
+            <div class="flex h-[48px] w-[170px] items-center border border-[#E5E5E0] text-center font-semibold">
+              <button type="button" aria-label="Diminuer la quantité" (click)="changeQuantity(item, -1)" class="h-full w-[42px] border-r border-[#E5E5E0] hover:bg-[#F8F8F5]">−</button>
+              <span class="flex-1">{{ item.quantity }} {{ item.unitLabel.split('/').pop()?.trim() }}</span>
+              <button type="button" aria-label="Augmenter la quantité" (click)="changeQuantity(item, 1)" class="h-full w-[42px] border-l border-[#E5E5E0] hover:bg-[#F8F8F5]">+</button>
+            </div>
+            <span class="font-semibold">{{ formatPrice(item.unitPrice * item.quantity) }}</span>
+            <button type="button" aria-label="Retirer du panier" (click)="removeItem(item)" class="text-[#74776D] hover:text-red-600">
+              <svg class="size-[clamp(18px,2vw,18px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
+            </button>
+          </div>
+        }
+
+        <a routerLink="/client/produits" class="mt-[20px] inline-flex h-[52px] items-center gap-[12px] rounded-[5px] border border-[#C7DDBA] px-[18px] text-[clamp(13px,1.4vw,13px)] font-semibold text-[#34362F] hover:bg-[#F7FAF3]">
+          <span class="text-[clamp(16px,1.8vw,17px)]">←</span> Continuer mes achats
+        </a>
+      </section>
+
+      <aside class="h-fit rounded-[10px] border border-[#E7E7E2] p-[24px]">
+        <h2 class="text-[clamp(16px,1.8vw,17px)] font-bold text-[#2B2C27]">Résumé de la commande</h2>
+        <div class="mt-[24px] space-y-[20px] text-[clamp(14px,1.5vw,14px)]">
+          <div class="flex justify-between"><span>Sous-total</span><strong>{{ formatPrice(subtotal) }}</strong></div>
+          <div class="flex justify-between"><span>Livraison</span><strong>{{ formatPrice(deliveryFee) }}</strong></div>
+          <div class="flex justify-between font-bold text-[#31852A]"><span>Total</span><span>{{ formatPrice(total) }}</span></div>
+        </div>
+        <div class="mt-[22px] flex min-h-[78px] items-center gap-[18px] rounded-[6px] bg-[#F0F5E9] px-[18px] text-[clamp(12px,1.3vw,12px)] font-semibold leading-[1.45] text-[#30352C]">
+          <svg class="size-[clamp(28px,3vw,29px)] shrink-0 text-[#4A913C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 9h4l3 4v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="18.5" cy="18" r="1.5"/></svg>
+          Livraison prévue entre<br />24h et 48h
+        </div>
+        @if (orderMessage) { <p role="status" class="mt-[14px] text-[13px] text-[#17633E]">{{ orderMessage }}</p> }
+        <button type="button" (click)="placeOrder()" [disabled]="items.length === 0" class="mt-[22px] h-[60px] w-full rounded-[5px] bg-primary text-[clamp(15px,1.7vw,16px)] font-semibold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50">Passer la commande</button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="grid h-[clamp(80px,5vw,108px)] grid-cols-3 items-center bg-[#F1F5E9] px-[44px] text-[#252721]">
+    <div class="flex items-center gap-[18px]"><span class="text-[clamp(24px,1.5vw,32px)] text-[#4B913B]">♧</span><div><p class="text-[clamp(14px,1.6vw,14px)] font-bold">Des produits frais et locaux</p><p class="mt-[4px] text-[clamp(12px,1.3vw,12px)]">Soutenez nos agriculteurs et consommez sainement.</p></div></div>
+    <div class="flex items-center gap-[18px]"><span class="text-[clamp(22px,1.5vw,30px)] text-[#4B913B]">♢</span><div><p class="text-[clamp(14px,1.6vw,14px)] font-bold">Paiement 100% sécurisé</p><p class="mt-[4px] text-[clamp(12px,1.3vw,12px)]">Vos transactions sont protégées.</p></div></div>
+    <div class="flex items-center gap-[18px]"><span class="text-[clamp(22px,1.5vw,30px)] text-[#4B913B]">♧</span><div><p class="text-[clamp(14px,1.6vw,14px)] font-bold">Besoin d’aide ?</p><p class="mt-[4px] text-[clamp(12px,1.3vw,12px)]">Notre équipe est disponible pour vous accompagner.</p></div></div>
+  </footer>
+</div>

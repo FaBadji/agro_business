@@ -1,0 +1,10 @@
+<nav aria-label="Navigation principale client" class="grid min-h-[72px] grid-cols-3 items-center gap-x-[14px] gap-y-[4px] bg-[#F8F5EC] px-[clamp(20px,4vw,64px)] py-[10px] sm:flex sm:justify-between sm:gap-[16px] sm:py-0">
+  @for (link of links; track link.key) {
+    <a [routerLink]="link.path" [attr.aria-current]="active === link.key ? 'page' : null" [style.color]="active === link.key ? '#26261F' : '#77786F'" class="relative w-fit py-[8px] text-[clamp(13px,1.4vw,17px)] font-semibold leading-none transition-colors hover:text-[#187A08]">
+      {{ link.label }}
+      @if (active === link.key) {
+        <span class="absolute -bottom-[1px] left-0 right-0 h-[3px] rounded-full bg-[#187A08]"></span>
+      }
+    </a>
+  }
+</nav>
