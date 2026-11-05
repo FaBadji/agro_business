@@ -1,0 +1,117 @@
+<div class="space-y-6">
+  <!-- Greeting -->
+  <div>
+    <p class="text-gray-500 text-sm">Bonjour 👋</p>
+    <h2 class="text-2xl font-bold text-gray-800">{{ userName }}</h2>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-2xl mb-1">📦</div>
+      <div class="text-2xl font-bold text-gray-800">{{ stats.produits }}</div>
+      <div class="text-xs text-gray-500 mt-1">Produits en ligne</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-2xl mb-1">📋</div>
+      <div class="text-2xl font-bold text-gray-800">{{ stats.commandes }}</div>
+      <div class="text-xs text-gray-500 mt-1">Commandes reçues</div>
+    </div>
+    <div class="bg-primary rounded-xl p-4 shadow-sm">
+      <div class="text-2xl mb-1">💰</div>
+      <div class="text-xl font-bold text-white">{{ stats.revenus | number }} FCFA</div>
+      <div class="text-xs text-green-200 mt-1">de ventes ce mois</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-2xl mb-1">⚠️</div>
+      <div class="text-2xl font-bold text-orange-500">{{ stats.alertes }}</div>
+      <div class="text-xs text-gray-500 mt-1">Alertes de stock</div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex gap-3">
+    <a routerLink="/agriculteur/ajouter-produit"
+       class="bg-primary text-white text-sm px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-primary-dark transition">
+      ➕ Ajouter un produit
+    </a>
+    <a routerLink="/agriculteur/commandes"
+       class="border border-primary text-primary text-sm px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-primary-light transition">
+      📋 Voir mes commandes
+    </a>
+  </div>
+
+  <!-- Recent orders -->
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="flex items-center justify-between p-4 border-b border-gray-100">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 bg-primary rounded-full"></span>
+        <h3 class="font-semibold text-gray-800 text-sm">Dernières commandes</h3>
+      </div>
+      <a routerLink="/agriculteur/ajouter-produit"
+         class="bg-primary text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-primary-dark transition">
+        ➕ Ajouter un produit
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+    <table class="w-full min-w-[640px] text-sm">
+      <thead>
+        <tr class="text-xs text-gray-400 uppercase border-b border-gray-50">
+          <th class="text-left px-4 py-3">Produit</th>
+          <th class="text-left px-4 py-3">Client</th>
+          <th class="text-left px-4 py-3">Type</th>
+          <th class="text-left px-4 py-3">Quantité</th>
+          <th class="text-left px-4 py-3">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (commande of dernieresCommandes; track commande.id) {
+          <tr class="border-b border-gray-50 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="text-primary">🌿</span>
+                <span class="font-medium">{{ commande.produit }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 bg-primary-light rounded-full flex items-center justify-center text-primary text-xs font-bold">
+                  {{ commande.client[0] }}
+                </div>
+                <span class="text-gray-600">{{ commande.client }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <span [class]="commande.type === 'Commerçant' ? 'text-purple-600' : 'text-blue-500'" class="text-xs">
+                {{ commande.type }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-gray-600">{{ commande.quantite }}</td>
+            <td class="px-4 py-3">
+              <span [class]="{
+                'bg-orange-100 text-orange-600': commande.statut === 'en_attente',
+                'bg-green-100 text-green-600': commande.statut === 'acceptee',
+                'bg-red-100 text-red-600': commande.statut === 'refusee',
+                'bg-blue-100 text-blue-600': commande.statut === 'livree'
+              }" class="text-xs px-2 py-1 rounded-full font-medium">
+                {{ commande.statut | titlecase }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">Aucune commande reçue</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+
+    <div class="p-4 text-center">
+      <a routerLink="/agriculteur/commandes" class="text-primary text-sm hover:underline">
+        Voir toutes les commandes →
+      </a>
+    </div>
+  </div>
+</div>

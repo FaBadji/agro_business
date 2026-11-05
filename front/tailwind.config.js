@@ -6,10 +6,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#187A08',
+        primary: {
+          DEFAULT: '#187A08',
+          light: '#E8F5EE',
+          dark: '#136B06',
+        },
         'primary-dark': '#136B06',
       },
     },
   },
-  plugins: [],
+  plugins: [require('@tailwindcss/forms')],
 }

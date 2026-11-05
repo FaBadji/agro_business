@@ -20,11 +20,14 @@ import { AjoutProduitComponent } from './pages/agriculteur/ajout-produit/ajout-p
 import { CommandesAgriculteurComponent } from './pages/agriculteur/commandes-agriculteur/commandes-agriculteur';
 import { ProfilAgriculteurComponent } from './pages/agriculteur/profil-agriculteur/profil-agriculteur';
 import { DetailsVenteComponent } from './pages/agriculteur/details-vente/details-vente';
+import { LayoutComponent } from './agriculteur/layout/layout';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
+  { path: '', redirectTo: 'agriculteur/dashboard', pathMatch: 'full' },
+  { path: 'accueil', component: HomeComponent },
   { path: 'inscription', component: InscriptionComponent },
   { path: 'connexion', component: ConnexionComponent },
+  { path: 'login', redirectTo: 'connexion', pathMatch: 'full' },
   { path: 'profil', component: ProfilComponent },
   { path: 'admin', component: AdminComponent },
   { path: 'client', component: TableauBordClientComponent },
@@ -37,10 +40,40 @@ export const routes: Routes = [
   { path: 'client/promotions', component: PromotionsComponent },
   { path: 'client/a-propos', component: AProposComponent },
   { path: 'client/contact', component: ContactClientComponent },
-  { path: 'agriculteur', component: EspaceAgriculteurComponent },
-  { path: 'agriculteur/produits', component: ProduitsAgriculteurComponent },
-  { path: 'agriculteur/ajout-produit', component: AjoutProduitComponent },
-  { path: 'agriculteur/commandes', component: CommandesAgriculteurComponent },
-  { path: 'agriculteur/profil', component: ProfilAgriculteurComponent },
-  { path: 'agriculteur/details-vente', component: DetailsVenteComponent },
+  {
+    path: 'agriculteur',
+    component: LayoutComponent,
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./agriculteur/dashboard/dashboard').then(m => m.DashboardComponent),
+      },
+      {
+        path: 'produits',
+        loadComponent: () => import('./agriculteur/produits/produits').then(m => m.ProduitsComponent),
+      },
+      {
+        path: 'ajouter-produit',
+        loadComponent: () => import('./agriculteur/ajouter-produit/ajouter-produit').then(m => m.AjouterProduitComponent),
+      },
+      {
+        path: 'commandes',
+        loadComponent: () => import('./agriculteur/commandes/commandes').then(m => m.CommandesComponent),
+      },
+      {
+        path: 'profil',
+        loadComponent: () => import('./agriculteur/profil/profil').then(m => m.ProfilComponent),
+      },
+      { path: 'ajout-produit', component: AjoutProduitComponent },
+      { path: 'details-vente', component: DetailsVenteComponent },
+    ],
+  },
+  { path: 'espace-agriculteur', component: EspaceAgriculteurComponent },
+  { path: 'espace-agriculteur/produits', component: ProduitsAgriculteurComponent },
+  { path: 'espace-agriculteur/ajout-produit', component: AjoutProduitComponent },
+  { path: 'espace-agriculteur/commandes', component: CommandesAgriculteurComponent },
+  { path: 'espace-agriculteur/profil', component: ProfilAgriculteurComponent },
+  { path: 'espace-agriculteur/details-vente', component: DetailsVenteComponent },
+  { path: '**', redirectTo: 'client' },
 ];

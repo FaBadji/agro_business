@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-body { overflow-x: hidden; }
-.page-fit { width: 1440px; margin: 0; transform-origin: top left; transform: scale(min(1, calc(100vw / 1440px))); }
+body { margin: 0; overflow-x: hidden; font-family: 'Segoe UI', sans-serif; background: #f4f7f4; }
+.page-fit { width: 100%; max-width: 1440px; margin: 0 auto; }
 .brand-mark-image { width: 40px; height: 40px; display: block; flex: 0 0 auto; border-radius: 12px; object-fit: cover; object-position: center; }
 .brand-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
 .brand-name { color: #1b5e20; font-size: 18px; font-weight: 800; line-height: 1.1; }
