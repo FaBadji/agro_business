@@ -1,0 +1,95 @@
+<div class="space-y-6">
+  <div>
+    <p class="text-xs text-gray-400">Gérez les commandes reçues</p>
+    <h2 class="text-xl font-bold text-gray-800">Mes commandes</h2>
+  </div>
+
+  <!-- Filtres -->
+  <div class="flex gap-2">
+    @for (f of filtres; track f.value) {
+      <button (click)="filtreCourant = f.value"
+              [class]="filtreCourant === f.value ? 'bg-primary text-white' : 'bg-white text-gray-600 border border-gray-200'"
+              class="text-xs px-3 py-1.5 rounded-full transition hover:shadow-sm">
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-xs text-gray-400 uppercase bg-gray-50 border-b border-gray-100">
+          <th class="text-left px-4 py-3">Produit</th>
+          <th class="text-left px-4 py-3">Client</th>
+          <th class="text-left px-4 py-3">Quantité</th>
+          <th class="text-left px-4 py-3">Total</th>
+          <th class="text-left px-4 py-3">Date</th>
+          <th class="text-left px-4 py-3">Statut</th>
+          <th class="text-left px-4 py-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (commande of commandesFiltrees; track commande.id) {
+          <tr class="border-b border-gray-50 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span>🌿</span>
+                <span class="font-medium text-gray-800">{{ commande.produits?.[0]?.nom ?? 'Produit' }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 bg-primary-light rounded-full flex items-center justify-center text-primary text-xs font-bold">
+                  {{ commande.client?.prenom?.[0] }}
+                </div>
+                <span class="text-gray-600">{{ commande.client?.prenom }} {{ commande.client?.nom }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-gray-600">{{ commande.produits?.[0]?.pivot?.quantite ?? '-' }} kg</td>
+            <td class="px-4 py-3 font-medium text-gray-800">{{ commande.total | number }} FCFA</td>
+            <td class="px-4 py-3 text-gray-400 text-xs">{{ commande.created_at | date:'dd/MM/yyyy' }}</td>
+            <td class="px-4 py-3">
+              <span [class]="{
+                'bg-orange-100 text-orange-600': commande.statut === 'en_attente',
+                'bg-green-100 text-green-600': commande.statut === 'acceptee',
+                'bg-red-100 text-red-600': commande.statut === 'refusee',
+                'bg-blue-100 text-blue-600': commande.statut === 'livree'
+              }" class="text-xs px-2 py-1 rounded-full font-medium">
+                {{ statutLabel(commande.statut) }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              @if (commande.statut === 'en_attente') {
+                <div class="flex gap-2">
+                  <button (click)="changerStatut(commande, 'acceptee')"
+                          class="bg-green-50 text-green-600 text-xs px-2 py-1 rounded hover:bg-green-100 transition">
+                    ✓ Accepter
+                  </button>
+                  <button (click)="changerStatut(commande, 'refusee')"
+                          class="bg-red-50 text-red-500 text-xs px-2 py-1 rounded hover:bg-red-100 transition">
+                    ✕ Refuser
+                  </button>
+                </div>
+              } @else if (commande.statut === 'acceptee') {
+                <button (click)="changerStatut(commande, 'livree')"
+                        class="bg-blue-50 text-blue-600 text-xs px-2 py-1 rounded hover:bg-blue-100 transition">
+                  📦 Livrée
+                </button>
+              } @else {
+                <span class="text-gray-300 text-xs">—</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="px-4 py-10 text-center text-gray-400">
+              <div class="text-3xl mb-2">📋</div>
+              Aucune commande {{ filtreCourant !== 'tous' ? 'avec ce statut' : '' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

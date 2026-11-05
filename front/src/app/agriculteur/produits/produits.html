@@ -1,0 +1,102 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <p class="text-xs text-gray-400">Gérez vos stocks en temps réel</p>
+      <h2 class="text-xl font-bold text-gray-800">Mes stocks & disponibilités</h2>
+    </div>
+    <a routerLink="/agriculteur/ajouter-produit"
+       class="bg-primary text-white text-sm px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-primary-dark transition">
+      ➕ Ajouter un produit
+    </a>
+  </div>
+
+  <!-- Product cards -->
+  <div class="grid grid-cols-3 gap-4">
+    @for (produit of produits; track produit.id) {
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 relative">
+        <!-- Status badge -->
+        <div class="flex items-center justify-between mb-3">
+          <span [class]="{
+            'bg-green-100 text-green-600': produit.statut === 'mure',
+            'bg-orange-100 text-orange-600': produit.quantite < 10 && produit.quantite > 0,
+            'bg-gray-100 text-gray-500': produit.quantite === 0
+          }" class="text-[10px] px-2 py-0.5 rounded-full font-medium">
+            {{ produit.quantite === 0 ? '✕ Indisponible' : produit.quantite < 10 ? '⚠ Stock faible' : '● En ligne' }}
+          </span>
+          <div class="flex gap-2">
+            <button (click)="editer(produit)" class="text-primary hover:text-primary-dark text-sm">✏️</button>
+            <button (click)="supprimer(produit.id)" class="text-red-400 hover:text-red-600 text-sm">🗑️</button>
+          </div>
+        </div>
+
+        <!-- Product info -->
+        <div class="flex items-start gap-3 mb-3">
+          <div class="w-12 h-12 bg-primary-light rounded-lg flex items-center justify-center text-2xl">
+            🌿
+          </div>
+          <div>
+            <div class="font-semibold text-gray-800 text-sm">{{ produit.nom }}</div>
+            <div class="text-xs text-primary font-medium">{{ produit.prix | number }} FCFA / kg</div>
+            <div class="text-xs text-gray-400">Lot total : {{ produit.quantite }} kg</div>
+          </div>
+        </div>
+
+        @if (produit.quantite === 0) {
+          <p class="text-xs text-gray-400 bg-gray-50 rounded p-2 mb-3">
+            Stock épuisé — réapprovisionner pour remettre en ligne
+          </p>
+        }
+
+        <!-- Stock bar -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>● Stock restant</span>
+            <span class="font-medium">{{ produit.quantite }} kg</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-1.5">
+            <div [style.width.%]="getStockPercent(produit)"
+                 [class]="{
+                   'bg-primary': produit.quantite > 20,
+                   'bg-orange-400': produit.quantite <= 20 && produit.quantite > 0,
+                   'bg-gray-300': produit.quantite === 0
+                 }"
+                 class="h-1.5 rounded-full transition-all"></div>
+          </div>
+          <div class="text-[10px] text-gray-400">Ventes {{ getVendu(produit) }} / {{ getTotal(produit) }} kg</div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-span-3 text-center py-12 text-gray-400">
+        <div class="text-4xl mb-2">📦</div>
+        <p>Aucun produit pour l'instant</p>
+        <a routerLink="/agriculteur/ajouter-produit" class="text-primary text-sm hover:underline mt-1 block">
+          Ajouter votre premier produit
+        </a>
+      </div>
+    }
+  </div>
+
+  <!-- Summary stats -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-lg mb-1">📦</div>
+      <div class="text-xl font-bold text-gray-800">{{ produits.length }}</div>
+      <div class="text-xs text-gray-500">Produits gérés</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-lg mb-1">⚖️</div>
+      <div class="text-xl font-bold text-gray-800">{{ totalKg }} kg</div>
+      <div class="text-xs text-gray-500">Total vendus (tous lots)</div>
+    </div>
+    <div class="bg-primary rounded-xl p-4 shadow-sm">
+      <div class="text-lg mb-1">💰</div>
+      <div class="text-lg font-bold text-white">{{ revenus | number }} FCFA</div>
+      <div class="text-xs text-green-200">Revenus générés</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-lg mb-1">⚠️</div>
+      <div class="text-xl font-bold text-orange-500">{{ alertes }}</div>
+      <div class="text-xs text-gray-500">Alertes actives</div>
+    </div>
+  </div>
+</div>
