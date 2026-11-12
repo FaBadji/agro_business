@@ -15,6 +15,9 @@ export function dashboardRouteForRole(role?: string | null): string {
 export class AuthService {
   private platformId = inject(PLATFORM_ID);
   private readonly api = inject(ApiService);
+  private verifiedToken = '';
+  private verifiedUser: ApiUser | null = null;
+  private verifiedAt = 0;
 
   private isBrowser(): boolean {
     return isPlatformBrowser(this.platformId);
@@ -42,6 +45,7 @@ export class AuthService {
     if (!this.isBrowser()) return;
     localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('token', token);
+    this.cacheVerification(user, token);
     // Le guard revalide le token auprès de Laravel à chaque entrée privée.
   }
 
@@ -49,13 +53,18 @@ export class AuthService {
   verifySession(): Observable<ApiUser | null> {
     const token = this.getToken();
     if (!token) {
+      this.clearVerificationCache();
       return of(null);
+    }
+    if (this.verifiedToken === token && this.verifiedUser && Date.now() - this.verifiedAt < 3000) {
+      return of(this.verifiedUser);
     }
 
     return this.api.me().pipe(
       tap((user) => {
         if (this.getToken() === token) {
           if (this.isBrowser()) localStorage.setItem('user', JSON.stringify(user));
+          this.cacheVerification(user, token);
         }
       }),
       map((user) => user),
@@ -73,5 +82,18 @@ export class AuthService {
     if (!this.isBrowser()) return;
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+    this.clearVerificationCache();
+  }
+
+  private cacheVerification(user: ApiUser, token: string): void {
+    this.verifiedUser = user;
+    this.verifiedToken = token;
+    this.verifiedAt = Date.now();
+  }
+
+  private clearVerificationCache(): void {
+    this.verifiedUser = null;
+    this.verifiedToken = '';
+    this.verifiedAt = 0;
   }
 }

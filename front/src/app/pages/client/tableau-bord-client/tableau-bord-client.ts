@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { ClientNavComponent } from '../../../components/client-nav/client-nav';
@@ -43,6 +43,7 @@ export class TableauBordClientComponent implements OnInit {
   constructor(
     private readonly marketplace: DemoMarketplaceService,
     private readonly api: ApiService,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -58,9 +59,11 @@ export class TableauBordClientComponent implements OnInit {
             image: mapped.image,
           };
         });
+        this.cdr.markForCheck();
       },
       error: () => {
         // En cas d'erreur, le tableau reste vide : un message s'affiche dans la grille
+        this.cdr.markForCheck();
       },
     });
   }

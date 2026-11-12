@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -18,6 +18,7 @@ export class ProduitsComponent implements OnInit {
   constructor(
     private readonly produitSvc: ProduitService,
     private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -34,6 +35,11 @@ export class ProduitsComponent implements OnInit {
 
   get produitsIndisponibles(): number {
     return this.produits.filter((produit) => produit.quantite === 0).length;
+  }
+
+  imageIndisponible(produit: FarmerProduct): void {
+    produit.imageUrl = '';
+    this.cdr.markForCheck();
   }
 
   editer(produit: FarmerProduct): void {
@@ -53,10 +59,12 @@ export class ProduitsComponent implements OnInit {
       next: () => {
         this.produits = this.produits.filter((item) => item.id !== produit.id);
         this.deletingId = null;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de supprimer ce produit.';
         this.deletingId = null;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -68,10 +76,12 @@ export class ProduitsComponent implements OnInit {
       next: (response) => {
         this.produits = response.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de charger vos produits.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
@@ -53,6 +53,7 @@ export class ProduitsComponent implements OnInit {
     private readonly marketplace: DemoMarketplaceService,
     private readonly api: ApiService,
     private readonly auth: AuthService,
+    private readonly cdr: ChangeDetectorRef,
   ) {
     this.route.queryParamMap.subscribe((params) => {
       this.searchTerm = params.get('search') ?? '';
@@ -76,10 +77,12 @@ export class ProduitsComponent implements OnInit {
         // On convertit les produits API en format affichable par les cartes
         this.products = response.data.map(produitApiVersClient);
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
         this.loadError = 'Impossible de charger le catalogue. Vérifiez que le serveur backend est démarré.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -157,6 +160,7 @@ export class ProduitsComponent implements OnInit {
       },
       error: (error) => {
         this.cartMessage = error.error?.message ?? 'Impossible d\'ajouter le produit au panier.';
+        this.cdr.markForCheck();
       },
     });
   }

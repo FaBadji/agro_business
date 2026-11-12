@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../services/auth';
@@ -30,6 +30,7 @@ export class DashboardComponent implements OnInit {
     private readonly auth: AuthService,
     private readonly produitSvc: ProduitService,
     private readonly commandeSvc: CommandeService,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -40,9 +41,11 @@ export class DashboardComponent implements OnInit {
       next: ({ data }) => {
         this.stats.produits = data.length;
         this.stats.alertes = data.filter((produit) => produit.quantite < 10).length;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de charger vos produits.';
+        this.cdr.markForCheck();
       },
     });
 
@@ -55,10 +58,12 @@ export class DashboardComponent implements OnInit {
           .reduce((sum, commande) => sum + Number(commande.total), 0);
 
         this.dernieresCommandes = data.slice(0, 5).map((commande) => this.resumeCommande(commande));
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de charger vos commandes.';
         this.commandesLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }

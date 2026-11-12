@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
@@ -46,6 +46,7 @@ export class DetailProduitComponent implements OnInit {
     private readonly marketplace: DemoMarketplaceService,
     private readonly api: ApiService,
     private readonly auth: AuthService,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -62,10 +63,12 @@ export class DetailProduitComponent implements OnInit {
             this.product = produitApiVersClient(produit);
             this.loading = false;
             this.notFound = false;
+            this.cdr.markForCheck();
           },
           error: () => {
             this.loading = false;
             this.notFound = true;
+            this.cdr.markForCheck();
           },
         });
       } else if (name) {
@@ -80,15 +83,18 @@ export class DetailProduitComponent implements OnInit {
               this.notFound = true;
             }
             this.loading = false;
+            this.cdr.markForCheck();
           },
           error: () => {
             this.loading = false;
             this.notFound = true;
+            this.cdr.markForCheck();
           },
         });
       } else {
         this.notFound = true;
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -152,6 +158,7 @@ export class DetailProduitComponent implements OnInit {
       },
       error: (error) => {
         this.cartMessage = error.error?.message ?? 'Impossible d\'ajouter le produit au panier.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -193,9 +200,11 @@ export class DetailProduitComponent implements OnInit {
       .subscribe({
         next: () => {
           this.reportSubmitted = true;
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.reportError = error.error?.message ?? 'Impossible d\'envoyer le signalement.';
+          this.cdr.markForCheck();
         },
       });
   }

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -26,12 +26,16 @@ export class ClientHeaderComponent implements OnInit {
     private readonly router: Router,
     private readonly api: ApiService,
     private readonly auth: AuthService,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.api.panierCount$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((count) => (this.cartCount = count));
+      .subscribe((count) => {
+        this.cartCount = count;
+        this.cdr.markForCheck();
+      });
 
     // Le badge du panier reflète le panier réel du client (GET /api/panier)
     if (this.auth.getToken().length > 0) {
@@ -39,10 +43,12 @@ export class ClientHeaderComponent implements OnInit {
         next: (response) => {
           this.cartCount = response.panier.produits.length;
           this.api.setPanierCount(this.cartCount);
+          this.cdr.markForCheck();
         },
         error: () => {
           this.cartCount = 0;
           this.api.setPanierCount(0);
+          this.cdr.markForCheck();
         },
       });
     }

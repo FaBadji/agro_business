@@ -40,7 +40,7 @@
         <!-- Product info -->
         <div class="flex items-start gap-3 mb-3">
           @if (produit.imageUrl) {
-            <img [src]="produit.imageUrl" [alt]="produit.nom" class="h-12 w-12 shrink-0 rounded-lg object-cover" />
+            <img [src]="produit.imageUrl" [alt]="produit.nom" (error)="imageIndisponible(produit)" class="h-12 w-12 shrink-0 rounded-lg object-cover" />
           } @else {
             <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-light text-2xl" aria-hidden="true">🌿</div>
           }

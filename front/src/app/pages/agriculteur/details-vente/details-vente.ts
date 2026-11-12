@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -36,6 +36,7 @@ export class DetailsVenteComponent implements OnInit {
   constructor(
     private readonly produitService: ProduitService,
     private readonly commandeService: CommandeService,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -61,10 +62,12 @@ export class DetailsVenteComponent implements OnInit {
           this.creerLot(produit, ventesParProduit.get(produit.id) ?? 0),
         );
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de charger les ventes et les stocks.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

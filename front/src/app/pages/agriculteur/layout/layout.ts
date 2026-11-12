@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../../../services/auth';
 import { ApiService } from '../../../services/api.service';
@@ -22,6 +22,7 @@ export class LayoutComponent implements OnInit {
     private auth: AuthService,
     private api: ApiService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   get unreadNotificationCount(): number {
@@ -43,9 +44,11 @@ export class LayoutComponent implements OnInit {
     this.api.marquerNotificationLue(notification.id).subscribe({
       next: () => {
         notification.lu = true;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.notificationsError = error.error?.message ?? 'Impossible de marquer cette notification comme lue.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -86,10 +89,12 @@ export class LayoutComponent implements OnInit {
       next: ({ data }) => {
         this.notifications = data;
         this.notificationsLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.notificationsError = error.error?.message ?? 'Impossible de charger les notifications.';
         this.notificationsLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }

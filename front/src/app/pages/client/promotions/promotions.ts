@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { ClientNavComponent } from '../../../components/client-nav/client-nav';
@@ -20,6 +20,7 @@ export class PromotionsComponent {
     private readonly api: ApiService,
     private readonly auth: AuthService,
     private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   get offers(): Array<{ product: MarketplaceProduct; label: string }> {
@@ -40,7 +41,10 @@ export class PromotionsComponent {
     }
     this.api.ajouterAuPanier(product.id, 1).subscribe({
       next: () => void this.router.navigate(['/client/panier']),
-      error: (error) => this.message = error.error?.message ?? 'Impossible d\'ajouter le produit au panier.',
+      error: (error) => {
+        this.message = error.error?.message ?? 'Impossible d\'ajouter le produit au panier.';
+        this.cdr.markForCheck();
+      },
     });
   }
 }

@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { API_BASE_URL, ApiProduit, ApiService } from '../../services/api.service';
@@ -27,6 +27,7 @@ export class HomeComponent implements OnInit {
     private readonly api: ApiService,
     private readonly auth: AuthService,
     private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -37,8 +38,14 @@ export class HomeComponent implements OnInit {
     }
 
     this.auth.verifySession().subscribe({
-      next: (user) => (this.isLoggedIn = !!user),
-      error: () => (this.isLoggedIn = false),
+      next: (user) => {
+        this.isLoggedIn = !!user;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoggedIn = false;
+        this.cdr.markForCheck();
+      },
     });
 
     // GET http://localhost:8000/api/produits
@@ -46,9 +53,11 @@ export class HomeComponent implements OnInit {
       next: (response) => {
         this.produits = response.data.slice(0, 4);
         this.produitsLoading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.produitsLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -71,7 +80,11 @@ export class HomeComponent implements OnInit {
         this.isLoggedIn = !!user;
         if (!user) return void this.router.navigate(['/inscription']);
         this.notice = 'Le blog arrive bientôt sur Agro-Business !';
-        setTimeout(() => (this.notice = ''), 4000);
+        this.cdr.markForCheck();
+        setTimeout(() => {
+          this.notice = '';
+          this.cdr.markForCheck();
+        }, 4000);
       },
       error: () => void this.router.navigate(['/inscription']),
     });
@@ -85,6 +98,7 @@ export class HomeComponent implements OnInit {
     this.auth.verifySession().subscribe({
       next: (user) => {
         this.isLoggedIn = !!user;
+        this.cdr.markForCheck();
         void this.router.navigate(user ? [route] : ['/inscription']);
       },
       error: () => void this.router.navigate(['/inscription']),
@@ -105,6 +119,7 @@ export class HomeComponent implements OnInit {
     this.auth.verifySession().subscribe({
       next: (user) => {
         this.isLoggedIn = !!user;
+        this.cdr.markForCheck();
         void this.router.navigate(user ? [dashboardRouteForRole(user.role?.nom)] : ['/connexion']);
       },
       error: () => void this.router.navigate(['/connexion']),
@@ -116,6 +131,7 @@ export class HomeComponent implements OnInit {
     this.auth.verifySession().subscribe({
       next: (user) => {
         this.isLoggedIn = !!user;
+        this.cdr.markForCheck();
         if (user) void this.router.navigate([dashboardRouteForRole(user.role?.nom)]);
         else void this.router.navigate(['/inscription']);
       },
@@ -128,6 +144,7 @@ export class HomeComponent implements OnInit {
     this.api.logout().subscribe({ error: () => undefined });
     this.auth.clear();
     this.isLoggedIn = false;
+    this.cdr.markForCheck();
     void this.router.navigateByUrl('/');
   }
 }

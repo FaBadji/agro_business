@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { ClientOrder } from '../../../services/demo-marketplace.service';
 import { ApiService, ApiCommande } from '../../../services/api.service';
@@ -28,7 +28,7 @@ export class CommandesComponent implements OnInit {
   loading = true;
   loadError = '';
 
-  constructor(private readonly api: ApiService) {}
+  constructor(private readonly api: ApiService, private readonly cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     // La route /client/commandes est protégée par authGuard (app.routes.ts)
@@ -49,10 +49,12 @@ export class CommandesComponent implements OnInit {
           items: (commande.produits ?? []).map((produit) => produit.nom).join(', ') || '—',
         }));
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
         this.loadError = 'Impossible de charger vos commandes. Vérifiez que le serveur backend est démarré.';
+        this.cdr.markForCheck();
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiCommande, ApiCommandeStatut } from '../../../services/api.service';
 import { CommandeService } from '../../../services/commande';
@@ -24,17 +24,19 @@ export class CommandesComponent implements OnInit {
     { label: 'Refusées', value: 'refusee' },
   ];
 
-  constructor(private commandeSvc: CommandeService) {}
+  constructor(private commandeSvc: CommandeService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.commandeSvc.commandesRecues().subscribe({
       next: ({ data }) => {
         this.commandes = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de charger les commandes reçues.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -51,10 +53,12 @@ export class CommandesComponent implements OnInit {
       next: (commandeMiseAJour) => {
         commande.statut = commandeMiseAJour.statut;
         this.updatingOrderId = null;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.actionError = error.error?.message ?? 'Impossible de mettre à jour le statut de la commande.';
         this.updatingOrderId = null;
+        this.cdr.markForCheck();
       },
     });
   }

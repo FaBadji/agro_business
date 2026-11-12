@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { CartItem } from '../../../services/demo-marketplace.service';
@@ -21,6 +21,7 @@ export class PanierComponent implements OnInit {
   constructor(
     private readonly api: ApiService,
     private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -42,10 +43,12 @@ export class PanierComponent implements OnInit {
           image: imageUrl(produit),
         }));
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
         this.orderError = 'Impossible de charger votre panier.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -107,10 +110,12 @@ export class PanierComponent implements OnInit {
         this.orderMessage = `${messageCommande}. Redirection vers vos commandes…`;
         // Le serveur a vidé le panier ; on le recharge pour mettre l'affichage à jour
         this.chargerPanier();
+        this.cdr.markForCheck();
         setTimeout(() => void this.router.navigate(['/client/commandes']), 1500);
       },
       error: (error) => {
         this.orderError = error.error?.message ?? 'Impossible d\'enregistrer la commande.';
+        this.cdr.markForCheck();
       },
     });
   }

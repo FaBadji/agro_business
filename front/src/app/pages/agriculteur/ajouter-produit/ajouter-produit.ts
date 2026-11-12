@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -39,6 +39,7 @@ export class AjouterProduitComponent implements OnInit {
     private readonly produitSvc: ProduitService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -49,10 +50,12 @@ export class AjouterProduitComponent implements OnInit {
         if (categories.length === 0) {
           this.message = 'Aucune catégorie n’est disponible. Vérifiez les données du backend.';
         }
+        this.cdr.markForCheck();
       },
       error: () => {
         this.message = 'Impossible de charger les catégories. Vérifiez que le backend est disponible.';
         this.categoriesLoading = false;
+        this.cdr.markForCheck();
       },
     });
 
@@ -80,10 +83,12 @@ export class AjouterProduitComponent implements OnInit {
           this.imageFileName = produit.imageUrl ? 'Photo enregistrée' : '';
           this.imageDejaEnregistree = Boolean(produit.imageUrl);
           this.loading = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.message = 'Impossible de charger ce produit. Il a peut-être été supprimé.';
           this.loading = false;
+          this.cdr.markForCheck();
         },
       });
     });
@@ -108,6 +113,7 @@ export class AjouterProduitComponent implements OnInit {
           ? 'Produit modifié avec succès !'
           : 'Produit ajouté avec succès !';
         this.loading = false;
+        this.cdr.markForCheck();
         setTimeout(() => void this.router.navigate(['/agriculteur/produits']), 1500);
       },
       error: (err) => {
@@ -117,6 +123,7 @@ export class AjouterProduitComponent implements OnInit {
           : '';
         this.message = messages || err?.error?.message || 'Impossible d’enregistrer le produit.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -158,6 +165,7 @@ export class AjouterProduitComponent implements OnInit {
     this.imageLoading = true;
     reader.onload = () => {
       this.imageLoading = false;
+      this.cdr.markForCheck();
       if (typeof reader.result !== 'string') {
         this.imageError = 'Impossible de lire cette image. Essayez un autre fichier.';
         input.value = '';
@@ -171,6 +179,7 @@ export class AjouterProduitComponent implements OnInit {
     };
     reader.onerror = () => {
       this.imageLoading = false;
+      this.cdr.markForCheck();
       this.imageError = 'Impossible de lire cette image. Essayez un autre fichier.';
       input.value = '';
     };

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -19,7 +19,12 @@ export class ProfilComponent implements OnInit {
   loading = false;
   data = { nom: '', prenom: '', telephone: '', adresse: '' };
 
-  constructor(private auth: AuthService, private api: ApiService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private api: ApiService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.user = this.auth.getUser();
@@ -54,10 +59,12 @@ export class ProfilComponent implements OnInit {
         this.initial = user.prenom[0]?.toUpperCase() ?? 'A';
         this.message = 'Profil mis à jour.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message ?? 'Impossible de mettre à jour votre profil.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
