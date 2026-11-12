@@ -4,6 +4,9 @@
     <p class="text-gray-500 text-sm">Bonjour 👋</p>
     <h2 class="text-2xl font-bold text-gray-800">{{ userName }}</h2>
   </div>
+  @if (error) {
+    <p class="rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</p>
+  }
 
   <!-- Stats cards -->
   <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -93,7 +96,7 @@
                 'bg-orange-100 text-orange-600': commande.statut === 'en_attente',
                 'bg-green-100 text-green-600': commande.statut === 'acceptee',
                 'bg-red-100 text-red-600': commande.statut === 'refusee',
-                'bg-blue-100 text-blue-600': commande.statut === 'livree'
+                'bg-blue-100 text-blue-600': commande.statut === 'livree',
               }" class="text-xs px-2 py-1 rounded-full font-medium">
                 {{ commande.statut | titlecase }}
               </span>
@@ -101,7 +104,9 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">Aucune commande reçue</td>
+            <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">
+              {{ commandesLoading ? 'Chargement des commandes…' : 'Aucune commande reçue' }}
+            </td>
           </tr>
         }
       </tbody>

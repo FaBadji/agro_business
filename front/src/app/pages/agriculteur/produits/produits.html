@@ -10,7 +10,15 @@
     </a>
   </div>
 
+  @if (loading) {
+    <p class="rounded-xl bg-white p-6 text-sm text-gray-500">Chargement de vos produits…</p>
+  }
+  @if (error) {
+    <p class="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700" role="alert">{{ error }}</p>
+  }
+
   <!-- Product cards -->
+  @if (!loading) {
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
     @for (produit of produits; track produit.id) {
       <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 relative">
@@ -21,11 +29,11 @@
             'bg-orange-100 text-orange-600': produit.quantite < 10 && produit.quantite > 0,
             'bg-gray-100 text-gray-500': produit.quantite === 0
           }" class="text-[10px] px-2 py-0.5 rounded-full font-medium">
-            {{ produit.quantite === 0 ? '✕ Indisponible' : produit.quantite < 10 ? '⚠ Stock faible' : '● En ligne' }}
+            {{ produit.quantite === 0 ? '✕ Indisponible' : produit.quantite < 10 ? '⚠ Stock faible' : produit.statut === 'pas mure' ? '◷ Pas encore mûr' : '● En ligne' }}
           </span>
           <div class="flex gap-2">
-            <button (click)="editer(produit)" class="text-primary hover:text-primary-dark text-sm">✏️</button>
-            <button (click)="supprimer(produit.id)" class="text-red-400 hover:text-red-600 text-sm">🗑️</button>
+            <button type="button" (click)="editer(produit)" [attr.aria-label]="'Modifier ' + produit.nom" class="text-primary hover:text-primary-dark text-sm">✏️</button>
+            <button type="button" (click)="supprimer(produit)" [disabled]="deletingId === produit.id" [attr.aria-label]="'Supprimer ' + produit.nom" class="text-red-400 hover:text-red-600 text-sm disabled:opacity-50">🗑️</button>
           </div>
         </div>
 
@@ -38,8 +46,8 @@
           }
           <div>
             <div class="font-semibold text-gray-800 text-sm">{{ produit.nom }}</div>
+            <div class="text-xs text-gray-500">{{ produit.categorie }} · {{ produit.region || 'Région non renseignée' }}</div>
             <div class="text-xs text-primary font-medium">{{ produit.prix | number }} FCFA / kg</div>
-            <div class="text-xs text-gray-400">Lot total : {{ produit.quantite }} kg</div>
           </div>
         </div>
 
@@ -49,22 +57,11 @@
           </p>
         }
 
-        <!-- Stock bar -->
         <div class="space-y-1">
           <div class="flex justify-between text-xs text-gray-500">
-            <span>● Stock restant</span>
+            <span>Stock disponible</span>
             <span class="font-medium">{{ produit.quantite }} kg</span>
           </div>
-          <div class="w-full bg-gray-100 rounded-full h-1.5">
-            <div [style.width.%]="getStockPercent(produit)"
-                 [class]="{
-                   'bg-primary': produit.quantite > 20,
-                   'bg-orange-400': produit.quantite <= 20 && produit.quantite > 0,
-                   'bg-gray-300': produit.quantite === 0
-                 }"
-                 class="h-1.5 rounded-full transition-all"></div>
-          </div>
-          <div class="text-[10px] text-gray-400">Ventes {{ getVendu(produit) }} / {{ getTotal(produit) }} kg</div>
         </div>
       </div>
     } @empty {
@@ -77,6 +74,7 @@
       </div>
     }
   </div>
+  }
 
   <!-- Summary stats -->
   <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -87,13 +85,13 @@
     </div>
     <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
       <div class="text-lg mb-1">⚖️</div>
-      <div class="text-xl font-bold text-gray-800">{{ totalKg }} kg</div>
-      <div class="text-xs text-gray-500">Total vendus (tous lots)</div>
+      <div class="text-xl font-bold text-gray-800">{{ stockTotal }} kg</div>
+      <div class="text-xs text-gray-500">Stock disponible</div>
     </div>
-    <div class="bg-primary rounded-xl p-4 shadow-sm">
-      <div class="text-lg mb-1">💰</div>
-      <div class="text-lg font-bold text-white">{{ revenus | number }} FCFA</div>
-      <div class="text-xs text-green-200">Revenus générés</div>
+    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+      <div class="text-lg mb-1">⛔</div>
+      <div class="text-xl font-bold text-gray-800">{{ produitsIndisponibles }}</div>
+      <div class="text-xs text-gray-500">Produits épuisés</div>
     </div>
     <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
       <div class="text-lg mb-1">⚠️</div>

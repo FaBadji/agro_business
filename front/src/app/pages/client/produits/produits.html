@@ -68,17 +68,26 @@
       </div>
 
       <!-- Grille produits -->
+      @if (loading) {
+        <p class="py-[32px] text-center text-[#62645D]">Chargement des produits…</p>
+      }
+      @if (loadError) {
+        <p class="py-[32px] text-center text-[#A33D32]" role="alert">{{ loadError }}</p>
+      }
+      @if (cartMessage) {
+        <p class="py-[12px] text-center text-[13px] font-semibold text-[#187A08]" role="status">{{ cartMessage }}</p>
+      }
       <div class="mt-[32px] grid grid-cols-2 gap-x-[20px] gap-y-[24px] md:grid-cols-3">
         @for (product of paginatedProducts; track product.name) {
           <article class="overflow-hidden rounded-[16px] border border-[#ECECE9] bg-white transition-shadow hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)]">
             <div class="relative">
-              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="block">
+              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ id: product.id, product: product.name }" class="block">
                 <img [src]="product.image" [alt]="product.name" class="h-[clamp(160px,18vw,260px)] w-full object-cover" />
               </a>
               <button type="button" (click)="toggleFavorite(product.name)" [attr.aria-label]="isFavorite(product.name) ? 'Retirer des favoris' : 'Ajouter aux favoris'" [attr.aria-pressed]="isFavorite(product.name)" class="absolute right-[10px] top-[10px] grid size-[34px] place-items-center rounded-full bg-white/90 text-[22px] leading-none text-[#68716A] shadow-sm hover:text-[#D94C4C]">{{ isFavorite(product.name) ? '♥' : '♡' }}</button>
             </div>
             <div class="px-[16px] pb-[14px] pt-[16px]">
-              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="text-[clamp(12px,1.3vw,15px)] font-bold leading-none text-[#141414] hover:text-primary">{{ product.name }}</a>
+              <a [routerLink]="['/client/detail-produit']" [queryParams]="{ id: product.id, product: product.name }" class="text-[clamp(12px,1.3vw,15px)] font-bold leading-none text-[#141414] hover:text-primary">{{ product.name }}</a>
               @if (product.promotionPrice) {
                 <p class="mt-[9px] text-[11px] text-[#74776D] line-through">{{ product.price.toLocaleString('fr-FR') }} FCFA</p>
                 <p class="mt-[3px] text-[clamp(11px,1.3vw,14px)] font-bold text-[#187A08]">{{ product.promotionPrice.toLocaleString('fr-FR') }} FCFA / {{ product.unit }}</p>

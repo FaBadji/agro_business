@@ -359,7 +359,7 @@
             </select>
             <label class="date-filter" aria-label="Date des commandes"><input type="date" aria-label="Choisir une date" [(ngModel)]="orderDateFilter" (ngModelChange)="orderPage = 1"></label>
             <select class="table-filter order-status-filter" aria-label="Tous les états" [(ngModel)]="orderStatusFilter" (ngModelChange)="orderPage = 1">
-              <option value="">Tous les états</option><option>Livrée</option><option>En cours</option><option>En attente</option><option>Annulée</option>
+              <option value="">Tous les états</option><option>En attente</option><option>Acceptée</option><option>Livrée</option><option>Refusée</option>
             </select>
             <label class="period-filter"><span>Période</span><select aria-label="Période" [(ngModel)]="orderPeriodFilter" (ngModelChange)="orderPage = 1"><option value="">Toutes les périodes</option><option value="/05/2025">Mai 2025</option><option value="/04/2025">Avril 2025</option></select></label>
             <button type="button" class="add-button export-button" (click)="exportOrders()">⇩ Exporter</button>
@@ -371,7 +371,7 @@
                 <tr *ngFor="let order of visibleOrders; let index = index" (click)="openOrder(order)">
                   <td class="order-id">{{ order.id }}</td><td>{{ order.client }}</td><td>{{ order.farmer }}</td><td>{{ order.products }}</td>
                   <td>{{ order.amount | number }} CFA</td>
-                  <td><span class="order-status" [ngClass]="{'status-delivered': order.status === 'Livrée', 'status-progress': order.status === 'En cours', 'status-pending': order.status === 'En attente', 'status-cancelled': order.status === 'Annulée'}">{{ order.status }}</span></td>
+                  <td><span class="order-status" [ngClass]="{'status-accepted': order.status === 'Acceptée' || order.status === 'Livrée', 'status-pending': order.status === 'En attente', 'status-cancelled': order.status === 'Refusée'}">{{ order.status }}</span></td>
                   <td>{{ order.date }}</td>
                   <td><button class="view-action" type="button" aria-label="Voir le détail de la commande" (click)="openOrder(order); $event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
                 </tr>
@@ -388,7 +388,7 @@
 
         <section class="order-detail-view" *ngIf="selectedOrder">
           <button type="button" class="back-link" (click)="selectedOrder = null">← <span>Retour à la liste</span></button>
-          <div class="order-detail-title"><h1>Commande {{ selectedOrder.id }}</h1><span class="order-status" [ngClass]="{'status-delivered': selectedOrder.status === 'Livrée', 'status-progress': selectedOrder.status === 'En cours', 'status-pending': selectedOrder.status === 'En attente', 'status-cancelled': selectedOrder.status === 'Annulée'}">{{ selectedOrder.status }}</span></div>
+          <div class="order-detail-title"><h1>Commande {{ selectedOrder.id }}</h1><span class="order-status" [ngClass]="{'status-accepted': selectedOrder.status === 'Acceptée' || selectedOrder.status === 'Livrée', 'status-pending': selectedOrder.status === 'En attente', 'status-cancelled': selectedOrder.status === 'Refusée'}">{{ selectedOrder.status }}</span></div>
           <article class="order-parties panel">
             <div><strong>♙ Client</strong><span>{{ selectedOrder.client }}</span><small>+221 77 000 00 01</small></div>
             <div><strong>♙ Agriculteur</strong><span>{{ selectedOrder.farmer }}</span><small>+221 77 123 45 67</small></div>
@@ -420,7 +420,7 @@
             <tbody>
               <tr *ngFor="let report of visibleReports">
                 <td>{{ report.id | number:'3.0-0' }}</td><td>{{ report.type }}</td><td>{{ report.item }}</td><td>{{ report.reason }}</td>
-                <td><button class="report-status" [class.status-delivered]="report.status === 'Traité'" [class.status-pending]="report.status === 'En attente'" type="button" (click)="markReportHandled(report)">{{ report.status }}</button></td><td>{{ report.date }}</td>
+                <td><button class="report-status" [class.status-accepted]="report.status === 'Traité'" [class.status-pending]="report.status === 'En attente'" type="button" (click)="markReportHandled(report)">{{ report.status }}</button></td><td>{{ report.date }}</td>
                 <td><span class="row-actions">
                   <button type="button" aria-label="Traiter le signalement" title="Marquer comme traité" (click)="markReportHandled(report)"><svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg></button>
                   <button class="delete-action" type="button" aria-label="Supprimer le signalement" (click)="removeReport(report, $event)"><svg viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
@@ -481,7 +481,7 @@
         <div class="page-heading"><h1>Profil administrateur</h1></div>
         <article class="admin-profile-card">
           <div class="admin-profile-overview"><img class="avatar avatar-large avatar-photo" src="/assets/personne.png" alt="" /><div><h2>{{ adminProfile.fullName }}</h2><p>{{ adminProfile.email }}</p><p>{{ adminProfile.role }}</p><p>{{ adminProfile.address }}</p></div></div>
-          <div class="profile-actions"><button type="button" class="filter-button" (click)="openProfileForm()">✎ Modifier le profil</button><button type="button" class="filter-button" (click)="showPasswordForm = true; passwordMessage = ''">♙ Changer le mot de passe</button></div>
+          <div class="profile-actions"><button type="button" class="filter-button" (click)="openProfileForm()">✎ Modifier le profil</button><button type="button" class="filter-button" (click)="showPasswordForm = true; passwordMessage = ''">♙ Changer le mot de passe</button><button type="button" class="filter-button logout-button" (click)="seDeconnecter()">⏻ Se déconnecter</button></div>
         </article>
         <article class="admin-profile-card personal-info"><h2>Informations personnelles</h2><div class="detail-information"><div><span>Nom complet</span><strong>{{ adminProfile.fullName }}</strong></div><div><span>Email</span><strong>{{ adminProfile.email }}</strong></div><div><span>Téléphone</span><strong>{{ adminProfile.phone }}</strong></div><div><span>Rôle</span><strong>{{ adminProfile.role }}</strong></div><div><span>Date de création</span><strong>{{ adminProfile.createdAt }}</strong></div></div></article>
         <p *ngIf="profileMessage" class="settings-saved" role="status">{{ profileMessage }}</p>

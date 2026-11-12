@@ -1,6 +1,6 @@
 <div class="page-fit">
-<div class="bg-white content-stretch flex flex-col items-start relative size-full" data-node-id="184:30" data-name="page-accueil">
-      <div class="bg-white border-[#e5e7eb] border-b border-solid content-stretch flex h-[80px] items-center justify-between px-[80px] relative shrink-0 w-[1440px]" data-node-id="184:31" data-name="navbar">
+<div class="home-page bg-white content-stretch flex flex-col items-start relative size-full" data-node-id="184:30" data-name="page-accueil">
+      <div class="home-navbar bg-white border-[#e5e7eb] border-b border-solid content-stretch flex h-[80px] items-center justify-between px-[80px] relative shrink-0 w-full" data-node-id="184:31" data-name="navbar">
         <div class="content-stretch flex gap-[12px] items-center relative shrink-0" data-node-id="184:32" data-name="brand">
           <img class="brand-mark-image" src="/assets/agro-business-mark.png" alt="" />
           <span class="brand-copy">
@@ -8,47 +8,48 @@
             <span class="brand-tagline">Connecter • Valoriser • Nourrir</span>
           </span>
         </div>
-        <div class="content-stretch flex gap-[32px] items-center relative shrink-0" data-node-id="184:38" data-name="nav-links">
+        <div class="home-nav-links content-stretch flex gap-[32px] items-center relative shrink-0" data-node-id="184:38" data-name="nav-links">
           <div class="content-stretch flex flex-col gap-[4px] items-center relative shrink-0" data-node-id="184:39" data-name="tab-Accueil" routerLink="/">
             <p class="[word-break:break-word] font-['Figtree:Bold'] font-bold leading-[normal] relative shrink-0 text-[#2e7d32] text-[15px] whitespace-nowrap" data-node-id="184:40">
               Accueil
             </p>
             <div class="bg-[#2e7d32] h-[3px] relative rounded-[2px] shrink-0 w-[16px]" data-node-id="184:41" data-name="active-indicator" ></div>
           </div>
-          <div class="content-stretch flex flex-col items-center relative shrink-0" data-node-id="184:42" data-name="tab-À propos">
+          <div class="content-stretch flex flex-col items-center relative shrink-0 cursor-pointer" data-node-id="184:42" data-name="tab-À propos" (click)="allerVers('/client/a-propos')">
             <p class="[word-break:break-word] font-['Figtree:Medium'] font-medium leading-[normal] relative shrink-0 text-[#4b5563] text-[15px] whitespace-nowrap" data-node-id="184:43">
               À propos
             </p>
           </div>
-          <div class="content-stretch flex flex-col items-center relative shrink-0" data-node-id="184:44" data-name="tab-Produits">
+          <div class="content-stretch flex flex-col items-center relative shrink-0 cursor-pointer" data-node-id="184:44" data-name="tab-Produits" (click)="ouvrirProduits()">
             <p class="[word-break:break-word] font-['Figtree:Medium'] font-medium leading-[normal] relative shrink-0 text-[#4b5563] text-[15px] whitespace-nowrap" data-node-id="184:45">
               Produits
             </p>
           </div>
-          <div class="content-stretch flex flex-col items-center relative shrink-0" data-node-id="184:46" data-name="tab-Blog">
+          <div class="content-stretch flex flex-col items-center relative shrink-0 cursor-pointer" data-node-id="184:46" data-name="tab-Blog" (click)="afficherBlog()">
             <p class="[word-break:break-word] font-['Figtree:Medium'] font-medium leading-[normal] relative shrink-0 text-[#4b5563] text-[15px] whitespace-nowrap" data-node-id="184:47">
               Blog
             </p>
           </div>
-          <div class="content-stretch flex flex-col items-center relative shrink-0" data-node-id="184:48" data-name="tab-Contact">
+          <div class="content-stretch flex flex-col items-center relative shrink-0 cursor-pointer" data-node-id="184:48" data-name="tab-Contact" (click)="allerVers('/client/contact')">
             <p class="[word-break:break-word] font-['Figtree:Medium'] font-medium leading-[normal] relative shrink-0 text-[#4b5563] text-[15px] whitespace-nowrap" data-node-id="184:49">
               Contact
             </p>
           </div>
         </div>
-        <div class="content-stretch flex gap-[16px] items-center relative shrink-0" data-node-id="184:50" data-name="auth-buttons">
-          <div class="border-[#2e7d32] border-[1.5px] border-solid content-stretch flex items-center px-[20px] py-[10px] relative rounded-[8px] shrink-0" data-node-id="184:51" data-name="btn-login" routerLink="/connexion">
+        <div class="home-auth-buttons content-stretch flex gap-[16px] items-center relative shrink-0" data-node-id="184:50" data-name="auth-buttons">
+          <button type="button" class="border-[#2e7d32] border-[1.5px] border-solid content-stretch flex items-center px-[20px] py-[10px] relative rounded-[8px] shrink-0" data-node-id="184:51" data-name="btn-login" (click)="allerVersEspace()">
             <p class="[word-break:break-word] font-['Figtree:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#2e7d32] text-[14px] whitespace-nowrap" data-node-id="184:52">
-              Se connecter
+              {{ isLoggedIn ? 'Mon espace' : 'Se connecter' }}
             </p>
-          </div>
-          <div class="bg-[#2e7d32] content-stretch flex items-center px-[20px] py-[10px] relative rounded-[8px] shrink-0" data-node-id="184:53" data-name="btn-register" routerLink="/inscription">
-            <p class="[word-break:break-word] font-['Figtree:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="184:54">S'inscrire</p>
-          </div>
+          </button>
+          <button type="button" class="bg-[#2e7d32] content-stretch flex items-center px-[20px] py-[10px] relative rounded-[8px] shrink-0" data-node-id="184:53" data-name="btn-register" (click)="isLoggedIn ? seDeconnecter() : allerVersInscription()">
+            <p class="[word-break:break-word] font-['Figtree:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="184:54">{{ isLoggedIn ? 'Se déconnecter' : "S'inscrire" }}</p>
+          </button>
         </div>
       </div>
-      <div class="bg-[#f9fafb] content-stretch flex h-[560px] items-center justify-between px-[80px] py-[40px] relative shrink-0 w-[1440px]" data-node-id="184:55" data-name="hero-section">
-        <div class="content-stretch flex flex-col gap-[24px] items-start relative shrink-0 w-[620px]" data-node-id="184:56" data-name="hero-text">
+      <div class="home-hero bg-[#f9fafb] content-stretch flex h-[560px] items-center justify-between px-[80px] py-[40px] relative shrink-0 w-full" data-node-id="184:55" data-name="hero-section">
+        @if (notice) { <div class="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-lg bg-[#1B5E20] px-5 py-2 text-sm font-semibold text-white" role="status">{{ notice }}</div> }
+        <div class="home-hero-text content-stretch flex flex-col gap-[24px] items-start relative shrink-0 w-[620px]" data-node-id="184:56" data-name="hero-text">
           <div class="[word-break:break-word] font-['Figtree:ExtraBold'] font-extrabold leading-[0] min-w-full relative shrink-0 text-[#111827] text-[56px] w-[min-content]" data-node-id="184:57">
             <p class="leading-[1.15] mb-0">Le lien entre</p>
             <p class="mb-0">
@@ -61,12 +62,12 @@
             Agro-Business est une plateforme qui facilite la mise en relation et la vente de produits agricoles locaux de saison, garantissant fraîcheur et traçabilité pour tous.
           </p>
           <div class="content-stretch flex gap-[16px] items-start relative shrink-0" data-node-id="184:59" data-name="hero-ctas">
-            <div class="bg-[#2e7d32] content-stretch flex items-center px-[28px] py-[16px] relative rounded-[10px] shrink-0" data-node-id="184:60" data-name="btn-primary">
+            <div class="bg-[#2e7d32] content-stretch flex cursor-pointer items-center px-[28px] py-[16px] relative rounded-[10px] shrink-0" data-node-id="184:60" data-name="btn-primary" (click)="ouvrirProduits()">
               <p class="[word-break:break-word] font-['Figtree:Bold'] font-bold leading-[normal] relative shrink-0 text-[16px] text-white whitespace-nowrap" data-node-id="184:61">
                 Découvrir nos produits
               </p>
             </div>
-            <div class="border-[#2e7d32] border-[1.5px] border-solid content-stretch flex items-center px-[28px] py-[16px] relative rounded-[10px] shrink-0" data-node-id="184:62" data-name="btn-secondary">
+            <div class="border-[#2e7d32] border-[1.5px] border-solid content-stretch flex cursor-pointer items-center px-[28px] py-[16px] relative rounded-[10px] shrink-0" data-node-id="184:62" data-name="btn-secondary" (click)="allerVers('/client/a-propos')">
               <p class="[word-break:break-word] font-['Figtree:Bold'] font-bold leading-[normal] relative shrink-0 text-[#2e7d32] text-[16px] whitespace-nowrap" data-node-id="184:63">
                 Comment ça marche?
               </p>
@@ -76,16 +77,16 @@
             <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/587bc.svg" />
           </div>
         </div>
-        <div class="h-[440px] relative rounded-[24px] shrink-0 w-[560px]" data-node-id="184:68" data-name="hero-image-container">
+        <div class="home-hero-image h-[440px] relative rounded-[24px] shrink-0 w-[560px]" data-node-id="184:68" data-name="hero-image-container">
           <img alt="" class="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[24px] size-full" src="/assets/home/d7a88.png" />
         </div>
       </div>
-    <div class="content-stretch flex flex-col gap-[32px] items-center px-[80px] py-[60px] relative shrink-0 w-[1440px]" data-node-id="184:69" data-name="categories-section">
+    <div class="home-categories content-stretch flex flex-col gap-[32px] items-center px-[80px] py-[60px] relative shrink-0 w-full" data-node-id="184:69" data-name="categories-section">
       <p class="[word-break:break-word] font-['Figtree:ExtraBold'] font-extrabold leading-[normal] relative shrink-0 text-[#111827] text-[28px] text-center whitespace-nowrap" data-node-id="184:70">
         Catégories de produits
       </p>
-      <div class="content-stretch flex gap-[20px] items-start relative shrink-0 w-full" data-node-id="184:71" data-name="categories-grid">
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:72" data-name="cat-card-Légumes">
+      <div class="home-categories-grid content-stretch flex gap-[20px] items-start relative shrink-0 w-full" data-node-id="184:71" data-name="categories-grid">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:72" data-name="cat-card-Légumes" (click)="ouvrirProduits()">
           <div class="bg-[#e8f5e9] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:73" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:351" data-name="carrot">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/8b4ff.svg" />
@@ -95,7 +96,7 @@
             Légumes
           </p>
         </div>
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:76" data-name="cat-card-Fruits">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:76" data-name="cat-card-Fruits" (click)="ouvrirProduits()">
           <div class="bg-[#fff3e0] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:77" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:345" data-name="apple">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/41540.svg" />
@@ -105,7 +106,7 @@
             Fruits
           </p>
         </div>
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:80" data-name="cat-card-Céréales">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:80" data-name="cat-card-Céréales" (click)="ouvrirProduits()">
           <div class="bg-[#fffde7] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:81" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:348" data-name="wheat">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/9c90f.svg" />
@@ -115,7 +116,7 @@
             Céréales
           </p>
         </div>
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:84" data-name="cat-card-Tubercules">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:84" data-name="cat-card-Tubercules" (click)="ouvrirProduits()">
           <div class="bg-[#efebe9] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:85" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:438" data-name="circle-x">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/406a4.svg" />
@@ -125,7 +126,7 @@
             Tubercules
           </p>
         </div>
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:88" data-name="cat-card-Élevage">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:88" data-name="cat-card-Élevage" (click)="ouvrirProduits()">
           <div class="bg-[#eceff1] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:89" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:444" data-name="beef">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/fe111.svg" />
@@ -135,7 +136,7 @@
             Élevage
           </p>
         </div>
-        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px]" data-node-id="184:92" data-name="cat-card-Autres">
+        <div class="bg-white border border-[#e5e7eb] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[16px] items-center justify-center min-w-px p-[24px] relative rounded-[16px] cursor-pointer" data-node-id="184:92" data-name="cat-card-Autres" (click)="ouvrirProduits()">
           <div class="bg-[#f3e5f5] content-stretch flex flex-col items-center justify-center relative rounded-[28px] shrink-0 size-[56px]" data-node-id="184:93" data-name="icon-circle">
             <div class="relative shrink-0 size-[24px]" data-node-id="184:354" data-name="grid">
               <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/516f4.svg" />
@@ -147,7 +148,19 @@
         </div>
       </div>
     </div>
-    <div class="content-stretch flex gap-[20px] items-start pb-[80px] px-[80px] relative shrink-0 w-[1440px]" data-node-id="184:96" data-name="features-section">
+    <section class="home-products content-stretch flex flex-col gap-[24px] items-center px-[80px] pb-[56px] relative shrink-0 w-full" data-name="produits-section">
+      <h2 class="font-['Figtree:ExtraBold'] font-extrabold text-[#111827] text-[28px] text-center">Nos produits du moment</h2>
+      @if (produitsLoading) { <p class="text-[#4b5563] text-[15px]">Chargement des produits…</p> }
+      @if (!produitsLoading && produits.length === 0) { <p class="text-[#4b5563] text-[15px]">Aucun produit disponible pour le moment.</p> }
+      <div class="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4 w-full">
+        @for (produit of produits; track produit.id) {
+          <div class="cursor-pointer" (click)="ouvrirProduits()" [title]="isLoggedIn ? 'Voir les produits' : 'Inscrivez-vous pour accéder aux produits'">
+            <app-product-card [name]="produit.nom" [price]="produit.prix" [image]="produitImage(produit)" />
+          </div>
+        }
+      </div>
+    </section>
+    <div class="home-features content-stretch flex gap-[20px] items-start pb-[80px] px-[80px] relative shrink-0 w-full" data-node-id="184:96" data-name="features-section">
       <div class="bg-[#f9fafb] content-stretch flex flex-[1_0_0] gap-[16px] items-start min-w-px p-[20px] relative rounded-[16px]" data-node-id="184:97" data-name="feat-card-Produits de qualité">
         <div class="bg-[#e8f5e9] content-stretch flex flex-col items-center justify-center relative rounded-[16px] shrink-0 size-[32px]" data-node-id="184:98" data-name="check-icon-container">
           <div class="relative shrink-0 size-[18px]" data-node-id="184:357" data-name="check">
@@ -193,7 +206,7 @@
           </p>
         </div>
       </div>
-      <div class="bg-[#f9fafb] content-stretch flex flex-[1_0_0] gap-[16px] items-start min-w-px p-[20px] relative rounded-[16px]" data-node-id="184:115" data-name="feat-card-Livraison rapide">
+      <div class="bg-[#f9fafb] content-stretch flex flex-[1_0_0] gap-[16px] items-start min-w-px p-[20px] relative rounded-[16px]" data-node-id="184:115" data-name="feat-card-Disponibilité directe">
         <div class="bg-[#e8f5e9] content-stretch flex flex-col items-center justify-center relative rounded-[16px] shrink-0 size-[32px]" data-node-id="184:116" data-name="check-icon-container">
           <div class="relative shrink-0 size-[18px]" data-node-id="184:366" data-name="check">
             <img alt="" class="absolute block inset-0 max-w-none size-full" src="/assets/home/223a0.svg" />
@@ -201,10 +214,10 @@
         </div>
         <div class="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[4px] items-start min-w-px relative" data-node-id="184:118" data-name="feat-text">
           <p class="font-['Figtree:Bold'] font-bold leading-[normal] relative shrink-0 text-[#111827] text-[16px] w-full" data-node-id="184:119">
-            Livraison rapide
+            Disponibilité directe
           </p>
           <p class="font-['Figtree:Regular'] font-normal leading-[1.4] relative shrink-0 text-[#4b5563] text-[13px] w-full" data-node-id="184:120">
-            Logistique optimisée pour préserver la fraîcheur de vos commandes.
+            Des produits frais proposés directement par les producteurs locaux.
           </p>
         </div>
       </div>

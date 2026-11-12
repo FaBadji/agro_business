@@ -187,7 +187,7 @@ La vérification des droits sur les produits est gérée par `ProduitPolicy` :
 | GET     | /api/commandes/mes-commandes     | Mes commandes (client)            |
 | GET     | /api/commandes/recues            | Commandes reçues (agriculteur)    |
 | GET     | /api/commandes/{id}              | Détail d'une commande             |
-| PATCH   | /api/commandes/{id}/statut       | Accepter / refuser / livrer       |
+| PATCH   | /api/commandes/{id}/statut       | Accepter, refuser, puis renseigner le statut livré       |
 
 #### Signalements
 | Méthode | URL                  | Description           |

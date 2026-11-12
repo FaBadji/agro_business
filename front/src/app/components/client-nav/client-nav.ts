@@ -13,6 +13,7 @@ export class ClientNavComponent {
   readonly links = [
     { label: 'Accueil', path: '/client', key: 'home' },
     { label: 'Catégories', path: '/client/produits', key: 'products' },
+    { label: 'Mes commandes', path: '/client/commandes', key: 'orders' },
     { label: 'Producteurs', path: '/client/producteurs', key: 'producers' },
     { label: 'Promotions', path: '/client/promotions', key: 'promotions' },
     { label: 'À propos', path: '/client/a-propos', key: 'about' },

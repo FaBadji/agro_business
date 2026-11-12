@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { ClientNavComponent } from '../../../components/client-nav/client-nav';
 import { DemoMarketplaceService } from '../../../services/demo-marketplace.service';
+import { ApiService } from '../../../services/api.service';
+import { produitApiVersClient } from '../../../services/produit.mapper';
 
 @Component({
   selector: 'app-tableau-bord-client',
@@ -11,7 +13,7 @@ import { DemoMarketplaceService } from '../../../services/demo-marketplace.servi
   templateUrl: './tableau-bord-client.html',
   styleUrl: './tableau-bord-client.scss',
 })
-export class TableauBordClientComponent {
+export class TableauBordClientComponent implements OnInit {
   /** Catégories populaires : l'icône "Autres" est dessinée en CSS, le reste utilise les emoji de la maquette. */
   categories: Array<{ label: string; icon: string | 'grid' }> = [
     { label: 'Légumes', icon: '🥬' },
@@ -22,13 +24,8 @@ export class TableauBordClientComponent {
     { label: 'Autres', icon: 'grid' },
   ];
 
-  featured = [
-    { name: 'Tomate fraîche', price: '1 000 FCFA / kg', image: 'assets/maquette/f_tomate.jpg' },
-    { name: 'Mangue locale', price: '1 500 FCFA / kg', image: 'assets/maquette/f_mangue.jpg' },
-    { name: 'Riz étuvé', price: '800 FCFA / kg', image: 'assets/maquette/f_riz.jpg' },
-    { name: 'Oignon local', price: '700 FCFA / kg', image: 'assets/maquette/f_oignon.jpg' },
-    { name: 'Piment frais', price: '1 200 FCFA / kg', image: 'assets/maquette/f_piment.jpg' },
-  ];
+  /** Produits mis en avant, chargés depuis GET /api/produits. */
+  featured: Array<{ id?: number; name: string; price: string; image: string }> = [];
 
   readonly heroSlides = [
     { image: 'assets/maquette/hero.jpg', alt: 'Panier de légumes frais dans un champ' },
@@ -39,12 +36,34 @@ export class TableauBordClientComponent {
 
   /** Barre d'arguments : icônes traitées en SVG dans le gabarit. */
   perks = [
-    { title: 'Livraison rapide', detail: 'Chez vous en 24h – 48h', icon: 'truck' },
-    { title: 'Produits de qualité', detail: 'Fraîcheur garantie', icon: 'award' },
+        { title: 'Produits de qualité', detail: 'Fraîcheur garantie', icon: 'award' },
     { title: 'Paiement sécurisé', detail: '100% sécurisé', icon: 'lock' },
   ];
 
-  constructor(private readonly marketplace: DemoMarketplaceService) {}
+  constructor(
+    private readonly marketplace: DemoMarketplaceService,
+    private readonly api: ApiService,
+  ) {}
+
+  ngOnInit(): void {
+    // GET /api/produits — les 5 premiers produits alimentent la section "Produits vedettes"
+    this.api.produits().subscribe({
+      next: (response) => {
+        this.featured = response.data.slice(0, 5).map((produit) => {
+          const mapped = produitApiVersClient(produit);
+          return {
+            id: mapped.id,
+            name: mapped.name,
+            price: `${mapped.price.toLocaleString('fr-FR')} FCFA / ${mapped.unit}`,
+            image: mapped.image,
+          };
+        });
+      },
+      error: () => {
+        // En cas d'erreur, le tableau reste vide : un message s'affiche dans la grille
+      },
+    });
+  }
 
   isFavorite(name: string): boolean {
     return this.marketplace.favorites.has(name);

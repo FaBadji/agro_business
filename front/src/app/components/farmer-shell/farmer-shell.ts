@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-farmer-shell',
@@ -11,6 +13,24 @@ import { RouterLink } from '@angular/router';
 export class FarmerShellComponent {
   @Input() activePage = '';
   @Input() title = '';
+
+  constructor(
+    private readonly api: ApiService,
+    private readonly auth: AuthService,
+    private readonly router: Router,
+  ) {}
+
+  logout(): void {
+    this.api.logout().subscribe({
+      next: () => this.finishLogout(),
+      error: () => this.finishLogout(),
+    });
+  }
+
+  private finishLogout(): void {
+    this.auth.clear();
+    void this.router.navigate(['/']);
+  }
 
   readonly navigation = [
     { label: 'Tableau de bord', page: 'dashboard', link: '/agriculteur' },

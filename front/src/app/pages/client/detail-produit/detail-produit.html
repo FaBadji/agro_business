@@ -42,7 +42,6 @@
         <ul class="mt-[26px] space-y-[16px] text-[clamp(16px,1.8vw,17px)] text-[#444640]">
           <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">♧</span> Origine : Saint-Louis, Sénégal</li>
           <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">◇</span> Disponible en stock</li>
-          <li class="flex items-center gap-[16px]"><span class="text-[clamp(20px,2.2vw,20px)] text-[#438A35]">♧</span> Livraison en 24h – 48h</li>
         </ul>
 
         <p class="mt-[56px] text-[clamp(18px,2vw,18px)] font-bold text-[#2C2D29]">Quantité</p>
@@ -55,6 +54,9 @@
           <svg class="size-[clamp(16px,4vw,22px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2l2.6 12.1a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 8H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
           Ajouter au panier
         </button>
+        @if (cartMessage) {
+          <p class="mt-[12px] text-center text-[13px] font-semibold text-[#187A08]" role="status">{{ cartMessage }}</p>
+        }
         <button type="button" (click)="addToCart(true)" class="mt-[24px] flex h-[clamp(48px,4vw,48px)] w-full items-center justify-center gap-[14px] rounded-[5px] border border-[#B8D4A7] text-[clamp(15px,1.7vw,16px)] font-semibold text-[#4D8C37] hover:bg-[#F7FAF3]">
           <span class="text-[clamp(20px,2.2vw,20px)] text-[#E8A51B]">ϟ</span> Acheter maintenant
         </button>
@@ -88,7 +90,7 @@
           <div class="text-center">
             <div class="mx-auto grid size-12 place-items-center rounded-full bg-[#E8F5E9] text-2xl text-[#2E7D32]" aria-hidden="true">✓</div>
             <h2 id="report-dialog-title" class="mt-4 text-xl font-bold text-[#242521]">Signalement envoyé</h2>
-            <p class="mt-2 text-sm leading-relaxed text-[#6A6C65]">L’équipe Agro-Business et le producteur ont été notifiés en mode démonstration.</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#6A6C65]">L’équipe Agro-Business et le producteur ont été notifiés. Le producteur reçoit un avertissement après 3 signalements de clients différents.</p>
             <button type="button" (click)="closeReportDialog()" class="mt-6 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark">Fermer</button>
           </div>
         } @else {

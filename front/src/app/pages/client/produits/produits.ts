@@ -1,8 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientHeaderComponent } from '../../../components/client-header/client-header';
 import { DemoMarketplaceService, MarketplaceProduct } from '../../../services/demo-marketplace.service';
+import { ApiService } from '../../../services/api.service';
+import { AuthService } from '../../../services/auth';
+import { produitApiVersClient } from '../../../services/produit.mapper';
 
 @Component({
   selector: 'app-produits',
@@ -11,7 +14,7 @@ import { DemoMarketplaceService, MarketplaceProduct } from '../../../services/de
   templateUrl: './produits.html',
   styleUrl: './produits.scss',
 })
-export class ProduitsComponent {
+export class ProduitsComponent implements OnInit {
   breadcrumb: Array<{ label: string; link: string | null }> = [
     { label: 'Accueil', link: '/client' },
     { label: 'Catégories', link: '/client/produits' },
@@ -38,10 +41,18 @@ export class ProduitsComponent {
   readonly pageSize = 6;
   readonly Math = Math;
 
+  /** Catalogue chargé depuis GET /api/produits. */
+  products: MarketplaceProduct[] = [];
+  loading = true;
+  loadError = '';
+  cartMessage = '';
+
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly marketplace: DemoMarketplaceService,
+    private readonly api: ApiService,
+    private readonly auth: AuthService,
   ) {
     this.route.queryParamMap.subscribe((params) => {
       this.searchTerm = params.get('search') ?? '';
@@ -49,20 +60,38 @@ export class ProduitsComponent {
       const index = this.categories.indexOf(requestedCategory ?? '');
       this.activeCategoryIndex = index >= 0 ? index : 0;
       const requestedProducer = params.get('producer');
-      this.producer = this.marketplace.producers.some((producer) => producer.name === requestedProducer)
-        ? requestedProducer ?? 'Tous les producteurs'
-        : 'Tous les producteurs';
+      this.producer =
+        requestedProducer && this.producers.includes(requestedProducer)
+          ? requestedProducer
+          : 'Tous les producteurs';
       this.breadcrumb[2].label = this.categoryTitle;
       this.currentPage = 1;
+    });
+  }
+
+  ngOnInit(): void {
+    // GET http://localhost:8000/api/produits
+    this.api.produits().subscribe({
+      next: (response) => {
+        // On convertit les produits API en format affichable par les cartes
+        this.products = response.data.map(produitApiVersClient);
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.loadError = 'Impossible de charger le catalogue. Vérifiez que le serveur backend est démarré.';
+      },
     });
   }
 
   get filteredProducts(): MarketplaceProduct[] {
     const category = this.categories[this.activeCategoryIndex];
     const query = this.searchTerm.trim().toLocaleLowerCase('fr');
-    const filtered = this.marketplace.products.filter((product) => {
+    const filtered = this.products.filter((product) => {
       const matchesCategory = this.activeCategoryIndex === 0 || product.category === category;
-      const matchesSearch = !query || `${product.name} ${product.category} ${product.producer}`.toLocaleLowerCase('fr').includes(query);
+      const matchesSearch =
+        !query ||
+        `${product.name} ${product.category} ${product.producer}`.toLocaleLowerCase('fr').includes(query);
       const effectivePrice = product.promotionPrice ?? product.price;
       const matchesPrice = this.priceChecks.some(Boolean)
         ? this.priceChecks[this.priceBand(effectivePrice)]
@@ -83,7 +112,7 @@ export class ProduitsComponent {
   }
 
   get producers(): string[] {
-    return this.marketplace.producers.map((producer) => producer.name);
+    return [...new Set(this.products.map((product) => product.producer))];
   }
 
   get pageCount(): number {
@@ -110,14 +139,25 @@ export class ProduitsComponent {
     });
   }
 
+  /** POST /api/panier/produits — exige une session, sinon renvoie vers l'inscription. */
   addToCart(product: MarketplaceProduct): void {
-    const price = product.promotionPrice ?? product.price;
-    this.marketplace.addToCart({
-      name: product.name,
-      unitPrice: price,
-      unitLabel: `${price.toLocaleString('fr-FR')} FCFA / ${product.unit}`,
-      quantity: 1,
-      image: product.image,
+    if (!product.id) {
+      this.cartMessage = 'Ce produit de démonstration n\'est pas disponible à la vente.';
+      return;
+    }
+    if (this.auth.getToken().length === 0) {
+      void this.router.navigate(['/inscription']);
+      return;
+    }
+
+    this.cartMessage = '';
+    this.api.ajouterAuPanier(product.id, 1).subscribe({
+      next: () => {
+        void this.router.navigate(['/client/panier']);
+      },
+      error: (error) => {
+        this.cartMessage = error.error?.message ?? 'Impossible d\'ajouter le produit au panier.';
+      },
     });
   }
 

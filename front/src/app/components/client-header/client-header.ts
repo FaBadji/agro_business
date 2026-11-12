@@ -1,7 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DemoMarketplaceService } from '../../services/demo-marketplace.service';
+import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-client-header',
@@ -9,21 +11,41 @@ import { DemoMarketplaceService } from '../../services/demo-marketplace.service'
   imports: [FormsModule, RouterLink],
   templateUrl: './client-header.html',
 })
-export class ClientHeaderComponent {
+export class ClientHeaderComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   @Input() compact = false;
   @Input() compactHeight = 80;
   @Input() searchIcon = 'search';
   @Input() searchPlaceholder = 'Rechercher un produit...';
 
   searchTerm = '';
+  cartCount = 0;
 
   constructor(
     private readonly router: Router,
-    private readonly marketplace: DemoMarketplaceService,
+    private readonly api: ApiService,
+    private readonly auth: AuthService,
   ) {}
 
-  get cartCount(): number {
-    return this.marketplace.cartItems.length;
+  ngOnInit(): void {
+    this.api.panierCount$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((count) => (this.cartCount = count));
+
+    // Le badge du panier reflète le panier réel du client (GET /api/panier)
+    if (this.auth.getToken().length > 0) {
+      this.api.panier().subscribe({
+        next: (response) => {
+          this.cartCount = response.panier.produits.length;
+          this.api.setPanierCount(this.cartCount);
+        },
+        error: () => {
+          this.cartCount = 0;
+          this.api.setPanierCount(0);
+        },
+      });
+    }
   }
 
   search(): void {

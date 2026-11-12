@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProduitController extends Controller
 {
@@ -24,7 +25,7 @@ class ProduitController extends Controller
             $query->where('prix', '<=', $request->prix_max);
         }
         if ($request->search) {
-            $query->where('nom', 'ilike', '%' . $request->search . '%');
+            $query->where('nom', 'like', '%' . $request->search . '%');
         }
 
         if ($request->statut) {
@@ -42,13 +43,20 @@ class ProduitController extends Controller
             'description'  => 'nullable|string',
             'prix'         => 'required|numeric|min:0',
             'quantite'     => 'required|integer|min:1',
-            'image'        => 'nullable|string',
+            'image'        => 'nullable|image|mimes:jpeg,png,webp|max:5120',
             'region'       => 'nullable|string',
             'type_vente'   => 'nullable|in:gros,detail,les_deux',
             'statut'       => 'nullable|in:mure,pas mure',
         ]);
 
         $data['user_id'] = $request->user()->id;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('produits', 'public');
+            if (!$imagePath) {
+                return response()->json(['message' => 'Le serveur n’a pas pu enregistrer la photo.'], 500);
+            }
+            $data['image'] = $imagePath;
+        }
 
         $produit = Produit::create($data);
         return response()->json($produit->load('categorie'), 201);
@@ -69,19 +77,40 @@ class ProduitController extends Controller
             'description'  => 'nullable|string',
             'prix'         => 'sometimes|numeric|min:0',
             'quantite'     => 'sometimes|integer|min:0',
-            'image'        => 'nullable|string',
+            'image'        => 'sometimes|nullable|image|mimes:jpeg,png,webp|max:5120',
             'region'       => 'nullable|string',
             'type_vente'   => 'nullable|in:gros,detail,les_deux',
             'statut'       => 'nullable|in:mure,pas mure',
+            'supprimer_image' => 'sometimes|boolean',
         ]);
 
+        $supprimerImage = (bool) ($data['supprimer_image'] ?? false);
+        unset($data['supprimer_image']);
+        $ancienneImage = $produit->image;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('produits', 'public');
+            if (!$imagePath) {
+                return response()->json(['message' => 'Le serveur n’a pas pu enregistrer la photo.'], 500);
+            }
+            $data['image'] = $imagePath;
+        } elseif ($supprimerImage) {
+            $data['image'] = null;
+        }
+
         $produit->update($data);
+        if (($request->hasFile('image') || $supprimerImage) && $ancienneImage) {
+            Storage::disk('public')->delete($ancienneImage);
+        }
+
         return response()->json($produit);
     }
 
     public function destroy(Request $request, Produit $produit)
     {
         $this->authorize('delete', $produit);
+        if ($produit->image) {
+            Storage::disk('public')->delete($produit->image);
+        }
         $produit->delete();
         return response()->json(['message' => 'Produit supprimé'],204);
     }
@@ -94,5 +123,12 @@ class ProduitController extends Controller
                 ->where('user_id', $request->user()->id)
                 ->get()
         );
+    }
+
+    public function monProduit(Request $request, Produit $produit)
+    {
+        abort_unless($produit->user_id === $request->user()->id, 404);
+
+        return response()->json($produit->load('categorie'));
     }
 }

@@ -202,7 +202,7 @@ export default function PageAccueil() {
           </p>
         </div>
       </div>
-      <div className="bg-[#f9fafb] content-stretch flex flex-[1_0_0] gap-[16px] items-start min-w-px p-[20px] relative rounded-[16px]" data-node-id="184:115" data-name="feat-card-Livraison rapide">
+      <div className="bg-[#f9fafb] content-stretch flex flex-[1_0_0] gap-[16px] items-start min-w-px p-[20px] relative rounded-[16px]" data-node-id="184:115" data-name="feat-card-Disponibilite directe">
         <div className="bg-[#e8f5e9] content-stretch flex flex-col items-center justify-center relative rounded-[16px] shrink-0 size-[32px]" data-node-id="184:116" data-name="check-icon-container">
           <div className="relative shrink-0 size-[18px]" data-node-id="184:366" data-name="check">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src="/assets/home/223a0.svg" />
@@ -210,7 +210,7 @@ export default function PageAccueil() {
         </div>
         <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[4px] items-start min-w-px relative" data-node-id="184:118" data-name="feat-text">
           <p className="font-['Figtree:Bold'] font-bold leading-[normal] relative shrink-0 text-[#111827] text-[16px] w-full" data-node-id="184:119">
-            Livraison rapide
+            Disponibilite directe
           </p>
           <p className="font-['Figtree:Regular'] font-normal leading-[1.4] relative shrink-0 text-[#4b5563] text-[13px] w-full" data-node-id="184:120">
             Logistique optimisée pour préserver la fraîcheur de vos commandes.

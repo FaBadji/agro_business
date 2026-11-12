@@ -18,8 +18,9 @@
       <svg class="size-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9.5" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
       @if (cartCount > 0) { <span class="absolute -right-[2px] -top-[2px] grid size-[15px] place-items-center rounded-full bg-[#187A08] text-[9px] font-bold leading-none text-white">{{ cartCount }}</span> }
     </a>
-    <a routerLink="/client/commandes" aria-label="Mes commandes et notifications" class="grid size-[28px] place-items-center hover:text-[#187A08]">
-      <svg class="size-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+    <a routerLink="/client/commandes" aria-label="Mes commandes" class="flex items-center gap-[7px] whitespace-nowrap text-[12px] font-semibold hover:text-[#187A08]">
+      <svg class="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18H7zM10 8h4m-4 4h4m-4 4h4"/></svg>
+      <span class="hidden md:inline">Mes commandes</span>
     </a>
     <a routerLink="/client/profil" aria-label="Mon profil client" class="grid size-[34px] overflow-hidden rounded-full border border-[#E8E8E2] hover:ring-2 hover:ring-[#D8E9CD]">
       <img src="/assets/profil/6183e.png" alt="" class="size-full object-cover" />

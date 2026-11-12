@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Panier;
+use App\Models\Produit;
 use Illuminate\Http\Request;
 
 class PanierController extends Controller
@@ -15,10 +16,11 @@ class PanierController extends Controller
     public function show(Request $request)
     {
         $panier = $this->getPanier($request);
-        $panier->load('produits');
+        $panier->load('produits.agriculteur');
+        $fraisLivraison = $panier->produits->pluck('user_id')->unique()->count() * 500;
         return response()->json([
             'panier'  => $panier,
-            'total'   => $panier->getTotal(),
+            'total'   => $panier->getTotal() + $fraisLivraison,
         ]);
     }
 
@@ -30,13 +32,22 @@ class PanierController extends Controller
         ]);
 
         $panier = $this->getPanier($request);
+        $produit = Produit::findOrFail($data['produit_id']);
+        $ligneExistante = $panier->produits()
+            ->whereKey($produit->id)
+            ->first();
+        $nouvelleQuantite = $data['quantite'] + ($ligneExistante?->pivot->quantite ?? 0);
 
-        if ($panier->produits()->where('produit_id', $data['produit_id'])->exists()) {
-            $panier->produits()->updateExistingPivot($data['produit_id'], [
-                'quantite' => $data['quantite'],
+        if ($produit->quantite < $nouvelleQuantite) {
+            return response()->json(['message' => 'La quantité demandée dépasse le stock disponible.'], 422);
+        }
+
+        if ($ligneExistante) {
+            $panier->produits()->updateExistingPivot($produit->id, [
+                'quantite' => $nouvelleQuantite,
             ]);
         } else {
-            $panier->produits()->attach($data['produit_id'], ['quantite' => $data['quantite']]);
+            $panier->produits()->attach($produit->id, ['quantite' => $nouvelleQuantite]);
         }
 
         $panier->load('produits');
@@ -53,6 +64,11 @@ class PanierController extends Controller
 
         if (!$panier->produits()->where('produit_id', $produitId)->exists()) {
             return response()->json(['message' => 'Produit non trouvé dans le panier'], 404);
+        }
+
+        $produit = Produit::findOrFail($produitId);
+        if ($produit->quantite < $data['quantite']) {
+            return response()->json(['message' => 'La quantité demandée dépasse le stock disponible.'], 422);
         }
 
         $panier->produits()->updateExistingPivot($produitId, [

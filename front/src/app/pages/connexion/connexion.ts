@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { DemoAuthService } from '../../services/demo-auth.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+import { AuthService, dashboardRouteForRole } from '../../services/auth';
 
 @Component({
   selector: 'app-connexion',
@@ -10,17 +11,34 @@ import { DemoAuthService } from '../../services/demo-auth.service';
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './connexion.html',
 })
-export class ConnexionComponent {
+export class ConnexionComponent implements OnInit {
   readonly form = { identifier: '', password: '' };
   showPassword = false;
   rememberMe = false;
+  loading = false;
   successMessage = '';
   errorMessage = '';
 
   constructor(
-    private readonly demoAuth: DemoAuthService,
+    private readonly route: ActivatedRoute,
+    private readonly api: ApiService,
+    private readonly auth: AuthService,
     private readonly router: Router,
   ) {}
+
+  ngOnInit(): void {
+    // Si on vient de s'inscrire, le numéro de téléphone est pré-rempli
+    // (ex : /connexion?telephone=776667788)
+    this.route.queryParamMap.subscribe((params) => {
+      const telephone = params.get('telephone');
+      if (telephone) {
+        this.form.identifier = telephone;
+      }
+      if (params.get('verification') === 'indisponible') {
+        this.errorMessage = 'Impossible de vérifier votre session. Vérifiez que le serveur est disponible, puis réessayez.';
+      }
+    });
+  }
 
   login(loginForm: NgForm): void {
     this.successMessage = '';
@@ -31,23 +49,31 @@ export class ConnexionComponent {
       return;
     }
 
-    const account = this.demoAuth.login(this.form.identifier, this.form.password);
-    if (!account) {
-      this.errorMessage = 'Identifiants incorrects ou compte non créé dans cette session.';
-      return;
-    }
-
-    this.successMessage = `Connexion de démonstration réussie. Bonjour ${account.fullName} !`;
-    void this.router.navigate([account.role === 'Producteur' ? '/agriculteur' : '/client']);
+    // Appel POST http://localhost:8000/api/login
+    this.loading = true;
+    this.api.login(this.form.identifier.trim(), this.form.password).subscribe({
+      next: (response) => {
+        this.loading = false;
+        // On garde l'utilisateur + le token Sanctum dans le localStorage
+        this.auth.setSession(response.user, response.token);
+        this.successMessage = `Connexion réussie. Bonjour ${response.user.prenom ?? response.user.nom} !`;
+        void this.router.navigate([dashboardRouteForRole(response.user.role?.nom)]);
+      },
+      error: (error) => {
+        this.loading = false;
+        this.errorMessage =
+          error.error?.message ?? 'Identifiants incorrects ou serveur injoignable.';
+      },
+    });
   }
 
   showPasswordHelp(): void {
-    this.errorMessage = 'La récupération du mot de passe sera disponible après la connexion du backend.';
+    this.errorMessage = 'La récupération du mot de passe sera disponible prochainement.';
     this.successMessage = '';
   }
 
   showGoogleNotice(): void {
-    this.errorMessage = 'La connexion Google n’est pas activée en mode démonstration.';
+    this.errorMessage = 'La connexion Google n’est pas encore activée.';
     this.successMessage = '';
   }
 }

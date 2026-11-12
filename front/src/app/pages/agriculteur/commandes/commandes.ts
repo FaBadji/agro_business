@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ApiCommande, ApiCommandeStatut } from '../../../services/api.service';
 import { CommandeService } from '../../../services/commande';
 
 @Component({
@@ -8,22 +9,33 @@ import { CommandeService } from '../../../services/commande';
   imports: [CommonModule],
 })
 export class CommandesComponent implements OnInit {
-  commandes: any[] = [];
+  commandes: ApiCommande[] = [];
   filtreCourant = 'tous';
+  loading = true;
+  error = '';
+  updatingOrderId: number | null = null;
+  actionError = '';
 
   filtres = [
     { label: 'Toutes', value: 'tous' },
     { label: 'En attente', value: 'en_attente' },
     { label: 'Acceptées', value: 'acceptee' },
-    { label: 'Refusées', value: 'refusee' },
     { label: 'Livrées', value: 'livree' },
+    { label: 'Refusées', value: 'refusee' },
   ];
 
   constructor(private commandeSvc: CommandeService) {}
 
-  ngOnInit() {
-    this.commandeSvc.commandesRecues().subscribe((res: any) => {
-      this.commandes = res?.data ?? res ?? [];
+  ngOnInit(): void {
+    this.commandeSvc.commandesRecues().subscribe({
+      next: ({ data }) => {
+        this.commandes = data;
+        this.loading = false;
+      },
+      error: (error) => {
+        this.error = error.error?.message ?? 'Impossible de charger les commandes reçues.';
+        this.loading = false;
+      },
     });
   }
 
@@ -32,18 +44,38 @@ export class CommandesComponent implements OnInit {
     return this.commandes.filter(c => c.statut === this.filtreCourant);
   }
 
-  changerStatut(commande: any, statut: string) {
-    this.commandeSvc.updateStatut(commande.id, statut).subscribe(() => {
-      commande.statut = statut;
+  changerStatut(commande: ApiCommande, statut: ApiCommandeStatut): void {
+    this.updatingOrderId = commande.id;
+    this.actionError = '';
+    this.commandeSvc.updateStatut(commande.id, statut).subscribe({
+      next: (commandeMiseAJour) => {
+        commande.statut = commandeMiseAJour.statut;
+        this.updatingOrderId = null;
+      },
+      error: (error) => {
+        this.actionError = error.error?.message ?? 'Impossible de mettre à jour le statut de la commande.';
+        this.updatingOrderId = null;
+      },
     });
   }
 
-  statutLabel(statut: string): string {
-    const map: Record<string, string> = {
+  quantiteTotale(commande: ApiCommande): number {
+    return (commande.produits ?? []).reduce(
+      (total, produit) => total + (produit.pivot?.quantite ?? 0),
+      0,
+    );
+  }
+
+  nomsProduits(commande: ApiCommande): string {
+    return (commande.produits ?? []).map((produit) => produit.nom).join(', ') || 'Produit';
+  }
+
+  statutLabel(statut: ApiCommandeStatut): string {
+    const map: Record<ApiCommandeStatut, string> = {
       en_attente: 'En attente',
       acceptee: 'Acceptée',
-      refusee: 'Refusée',
       livree: 'Livrée',
+      refusee: 'Refusée',
     };
     return map[statut] ?? statut;
   }

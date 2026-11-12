@@ -1,7 +1,7 @@
 <div class="max-w-2xl mx-auto space-y-6">
   <div>
     <p class="text-xs text-gray-400">Remplissez les informations du produit</p>
-    <h2 class="text-xl font-bold text-gray-800">Ajouter un produit</h2>
+    <h2 class="text-xl font-bold text-gray-800">{{ editingProductId ? 'Modifier le produit' : 'Ajouter un produit' }}</h2>
   </div>
 
   <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
@@ -9,7 +9,7 @@
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="sm:col-span-2">
-          <span class="mb-1 block text-sm font-medium text-gray-700">Photo du produit <span class="text-red-500">*</span></span>
+          <span class="mb-1 block text-sm font-medium text-gray-700">Photo du produit <span class="text-gray-400">(facultative)</span></span>
           <div class="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 p-4 sm:p-6">
             @if (imagePreview) {
               <div class="flex flex-col items-center gap-3">
@@ -28,10 +28,13 @@
               </label>
             }
             <input #imageInput id="product-image" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" class="sr-only" aria-describedby="product-image-help product-image-error" />
-            <p id="product-image-help" class="sr-only">Une image JPG, PNG ou WEBP, de 5 Mo maximum, est requise.</p>
+            <p id="product-image-help" class="sr-only">Une image JPG, PNG ou WEBP de 5 Mo maximum peut être ajoutée.</p>
           </div>
           @if (imageError) {
             <p id="product-image-error" class="mt-2 text-sm text-red-600" role="alert">{{ imageError }}</p>
+          }
+          @if (imageLoading) {
+            <p class="mt-2 text-sm text-gray-600" role="status">Chargement de la photo…</p>
           }
         </div>
 
@@ -119,10 +122,10 @@
 
       <!-- Buttons -->
       <div class="flex gap-3 pt-2">
-        <button type="submit" [disabled]="loading || form.invalid || !imagePreview"
+        <button type="submit" [disabled]="loading || imageLoading || categoriesLoading || form.invalid || categories.length === 0"
                 class="bg-primary text-white text-sm px-6 py-2 rounded-lg hover:bg-primary-dark transition disabled:opacity-50 flex items-center gap-2">
           @if (loading) { <span>⏳</span> } @else { <span>➕</span> }
-          {{ loading ? 'Enregistrement...' : 'Ajouter le produit' }}
+          {{ loading ? 'Enregistrement...' : editingProductId ? 'Enregistrer les modifications' : 'Ajouter le produit' }}
         </button>
         <a routerLink="/agriculteur/produits"
            class="border border-gray-200 text-gray-600 text-sm px-6 py-2 rounded-lg hover:bg-gray-50 transition">

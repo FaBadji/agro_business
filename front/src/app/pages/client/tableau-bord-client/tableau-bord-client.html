@@ -69,14 +69,17 @@
       @for (product of featured; track product.name) {
         <article class="relative overflow-hidden rounded-[16px] border border-[#EDEDEA] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_6px_18px_rgba(0,0,0,0.07)]">
           <div class="relative">
-            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }"><img [src]="product.image" [alt]="product.name" class="h-[clamp(140px,18vw,163px)] w-full object-cover" /></a>
+            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ id: product.id, product: product.name }"><img [src]="product.image" [alt]="product.name" class="h-[clamp(140px,18vw,163px)] w-full object-cover" /></a>
             <button type="button" (click)="toggleFavorite(product.name, $event)" [attr.aria-label]="isFavorite(product.name) ? 'Retirer des favoris' : 'Ajouter aux favoris'" [attr.aria-pressed]="isFavorite(product.name)" class="absolute right-[18px] top-[10px] grid size-[clamp(34px,4vw,37px)] place-items-center rounded-full bg-white text-[clamp(18px,1.5vw,25px)] leading-none text-[#d94c4c] shadow-sm transition-transform hover:scale-110">{{ isFavorite(product.name) ? '♥' : '♡' }}</button>
           </div>
           <div class="px-[18px] pb-[18px] pt-[16px]">
-            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ product: product.name }" class="text-[clamp(16px,1.8vw,17px)] font-bold leading-none text-[#141414]">{{ product.name }}</a>
+            <a [routerLink]="['/client/detail-produit']" [queryParams]="{ id: product.id, product: product.name }" class="text-[clamp(16px,1.8vw,17px)] font-bold leading-none text-[#141414]">{{ product.name }}</a>
             <p class="mt-[10px] text-[clamp(15px,1.7vw,15px)] text-[#3F3F3B]">{{ product.price }}</p>
           </div>
         </article>
+      }
+      @if (featured.length === 0) {
+        <p class="col-span-full py-[28px] text-[14px] text-[#62645D]">Aucun produit disponible pour le moment. Vérifiez que le serveur backend est démarré.</p>
       }
     </div>
   </section>

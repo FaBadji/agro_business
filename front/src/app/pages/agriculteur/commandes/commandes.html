@@ -2,7 +2,15 @@
   <div>
     <p class="text-xs text-gray-400">Gérez les commandes reçues</p>
     <h2 class="text-xl font-bold text-gray-800">Mes commandes</h2>
+    <p class="mt-2 text-sm text-gray-500">La remise se fait hors de l’application. Après l’avoir effectuée, marquez la commande comme livrée.</p>
   </div>
+
+  @if (error) {
+    <p class="rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</p>
+  }
+  @if (actionError) {
+    <p class="rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ actionError }}</p>
+  }
 
   <!-- Filtres -->
   <div class="flex gap-2">
@@ -35,7 +43,7 @@
             <td class="px-4 py-3">
               <div class="flex items-center gap-2">
                 <span>🌿</span>
-                <span class="font-medium text-gray-800">{{ commande.produits?.[0]?.nom ?? 'Produit' }}</span>
+                <span class="font-medium text-gray-800">{{ nomsProduits(commande) }}</span>
               </div>
             </td>
             <td class="px-4 py-3">
@@ -46,7 +54,7 @@
                 <span class="text-gray-600">{{ commande.client?.prenom }} {{ commande.client?.nom }}</span>
               </div>
             </td>
-            <td class="px-4 py-3 text-gray-600">{{ commande.produits?.[0]?.pivot?.quantite ?? '-' }} kg</td>
+            <td class="px-4 py-3 text-gray-600">{{ quantiteTotale(commande) }} kg</td>
             <td class="px-4 py-3 font-medium text-gray-800">{{ commande.total | number }} FCFA</td>
             <td class="px-4 py-3 text-gray-400 text-xs">{{ commande.created_at | date:'dd/MM/yyyy' }}</td>
             <td class="px-4 py-3">
@@ -62,19 +70,19 @@
             <td class="px-4 py-3">
               @if (commande.statut === 'en_attente') {
                 <div class="flex gap-2">
-                  <button (click)="changerStatut(commande, 'acceptee')"
+                  <button [disabled]="updatingOrderId === commande.id" (click)="changerStatut(commande, 'acceptee')"
                           class="bg-green-50 text-green-600 text-xs px-2 py-1 rounded hover:bg-green-100 transition">
                     ✓ Accepter
                   </button>
-                  <button (click)="changerStatut(commande, 'refusee')"
+                  <button [disabled]="updatingOrderId === commande.id" (click)="changerStatut(commande, 'refusee')"
                           class="bg-red-50 text-red-500 text-xs px-2 py-1 rounded hover:bg-red-100 transition">
                     ✕ Refuser
                   </button>
                 </div>
               } @else if (commande.statut === 'acceptee') {
-                <button (click)="changerStatut(commande, 'livree')"
+                <button [disabled]="updatingOrderId === commande.id" (click)="changerStatut(commande, 'livree')"
                         class="bg-blue-50 text-blue-600 text-xs px-2 py-1 rounded hover:bg-blue-100 transition">
-                  📦 Livrée
+                  Marquer comme livrée
                 </button>
               } @else {
                 <span class="text-gray-300 text-xs">—</span>
@@ -85,7 +93,7 @@
           <tr>
             <td colspan="7" class="px-4 py-10 text-center text-gray-400">
               <div class="text-3xl mb-2">📋</div>
-              Aucune commande {{ filtreCourant !== 'tous' ? 'avec ce statut' : '' }}
+              {{ loading ? 'Chargement des commandes…' : 'Aucune commande ' + (filtreCourant !== 'tous' ? 'avec ce statut' : '') }}
             </td>
           </tr>
         }

@@ -3,7 +3,16 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../services/auth';
 import { ProduitService } from '../../../services/produit';
-import { CommandeService } from '../../../services/commande';
+import { CommandeService, FarmerOrder } from '../../../services/commande';
+
+interface ResumeCommande {
+  id: number;
+  produit: string;
+  client: string;
+  type: string;
+  quantite: string;
+  statut: string;
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -13,39 +22,57 @@ import { CommandeService } from '../../../services/commande';
 export class DashboardComponent implements OnInit {
   userName = '';
   stats = { produits: 0, commandes: 0, revenus: 0, alertes: 0 };
-  dernieresCommandes: any[] = [];
+  dernieresCommandes: ResumeCommande[] = [];
+  commandesLoading = true;
+  error = '';
 
   constructor(
-    private auth: AuthService,
-    private produitSvc: ProduitService,
-    private commandeSvc: CommandeService
+    private readonly auth: AuthService,
+    private readonly produitSvc: ProduitService,
+    private readonly commandeSvc: CommandeService,
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     const user = this.auth.getUser();
     if (user) this.userName = `${user.prenom} ${user.nom}`;
 
-    this.produitSvc.mesProduits().subscribe((produits: any) => {
-      const liste = produits?.data ?? produits ?? [];
-      this.stats.produits = liste.length;
-      this.stats.alertes = liste.filter((p: any) => p.quantite < 10).length;
+    this.produitSvc.mesProduits().subscribe({
+      next: ({ data }) => {
+        this.stats.produits = data.length;
+        this.stats.alertes = data.filter((produit) => produit.quantite < 10).length;
+      },
+      error: (error) => {
+        this.error = error.error?.message ?? 'Impossible de charger vos produits.';
+      },
     });
 
-    this.commandeSvc.commandesRecues().subscribe((commandes: any) => {
-      const liste = commandes?.data ?? commandes ?? [];
-      this.stats.commandes = liste.length;
-      this.stats.revenus = liste
-        .filter((c: any) => c.statut === 'acceptee' || c.statut === 'livree')
-        .reduce((sum: number, c: any) => sum + Number(c.total), 0);
+    this.commandeSvc.commandesRecues().subscribe({
+      next: ({ data }) => {
+        this.commandesLoading = false;
+        this.stats.commandes = data.length;
+        this.stats.revenus = data
+          .filter((commande) => commande.statut === 'acceptee' || commande.statut === 'livree')
+          .reduce((sum, commande) => sum + Number(commande.total), 0);
 
-      this.dernieresCommandes = liste.slice(0, 5).map((c: any) => ({
-        id: c.id,
-        produit: c.produits?.[0]?.nom ?? 'Produit',
-        client: `${c.client?.prenom ?? ''} ${c.client?.nom?.[0] ?? ''}.`,
-        type: c.client?.role?.nom === 'agriculteur' ? 'Commerçant' : 'Consommateur',
-        quantite: `${c.produits?.[0]?.pivot?.quantite ?? 0} kg`,
-        statut: c.statut,
-      }));
+        this.dernieresCommandes = data.slice(0, 5).map((commande) => this.resumeCommande(commande));
+      },
+      error: (error) => {
+        this.error = error.error?.message ?? 'Impossible de charger vos commandes.';
+        this.commandesLoading = false;
+      },
     });
+  }
+
+  private resumeCommande(commande: FarmerOrder): ResumeCommande {
+    const produits = commande.produits ?? [];
+    const quantite = produits.reduce((total, produit) => total + (produit.pivot?.quantite ?? 0), 0);
+    return {
+      id: commande.id,
+      produit: produits.map((produit) => produit.nom).join(', ') || 'Produit',
+      client: `${commande.client?.prenom ?? ''} ${commande.client?.nom?.[0] ?? ''}.`.trim(),
+      type: 'Client',
+      quantite: `${quantite} kg`,
+      statut: commande.statut,
+    };
   }
 }

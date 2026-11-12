@@ -39,13 +39,15 @@
     <!-- User -->
     <div class="hidden border-t border-gray-100 p-4 md:block">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 bg-primary-light rounded-full flex items-center justify-center text-primary font-bold text-sm">
-          {{ userInitial }}
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-xs font-semibold truncate">{{ userName }}</div>
-          <div class="text-[10px] text-gray-400">Agriculteur</div>
-        </div>
+        <a routerLink="/agriculteur/profil" class="flex min-w-0 flex-1 items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label="Ouvrir mon profil agriculteur">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-bold text-primary">
+            {{ userInitial }}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-xs font-semibold">{{ userName }}</span>
+            <span class="block text-[10px] text-gray-400">Agriculteur · Mon profil</span>
+          </span>
+        </a>
         <button (click)="logout()" class="text-gray-400 hover:text-red-500 text-xs">✕</button>
       </div>
     </div>
@@ -57,7 +59,7 @@
     <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
       <h1 class="text-base font-semibold text-gray-800">{{ pageTitle }}</h1>
       <div class="flex items-center gap-3">
-        <span class="hidden text-xs text-gray-400 sm:inline">Mode démonstration · données locales</span>
+        <span class="hidden text-xs text-gray-400 sm:inline">Données synchronisées</span>
         <div class="relative">
           <button type="button" class="relative text-gray-500 hover:text-primary" [attr.aria-label]="'Notifications' + (unreadNotificationCount ? ', ' + unreadNotificationCount + ' non lue(s)' : '')" [attr.aria-expanded]="showNotifications" (click)="toggleNotifications()">
           🔔
@@ -68,24 +70,32 @@
           @if (showNotifications) {
             <section class="absolute right-0 top-full z-20 mt-3 w-72 rounded-lg border border-gray-200 bg-white p-3 shadow-lg" aria-label="Notifications agriculteur">
               <h2 class="px-1 text-sm font-bold text-gray-800">Notifications</h2>
-              @if (farmerNotifications.length === 0) {
+              @if (!notificationsLoading && notifications.length === 0) {
                 <p class="px-1 py-3 text-xs text-gray-500">Aucune nouvelle notification.</p>
               } @else {
                 <ul class="mt-2 max-h-72 space-y-2 overflow-y-auto">
-                  @for (notification of farmerNotifications; track notification.id) {
-                    <li class="rounded-md bg-gray-50 p-2">
-                      <p class="text-xs font-semibold text-gray-800">{{ notification.title }}</p>
-                      <p class="mt-1 text-xs leading-relaxed text-gray-500">{{ notification.message }}</p>
+                  @for (notification of notifications; track notification.id) {
+                    <li class="rounded-md p-2" [class.bg-gray-50]="notification.lu" [class.bg-green-50]="!notification.lu">
+                      <button type="button" class="w-full text-left" (click)="marquerLue(notification)">
+                        <p class="text-xs font-semibold text-gray-800">{{ notification.titre }}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-gray-500">{{ notification.message }}</p>
+                      </button>
                     </li>
                   }
                 </ul>
               }
+              @if (notificationsLoading) {
+                <p class="px-1 py-3 text-xs text-gray-500">Chargement des notifications…</p>
+              }
+              @if (notificationsError) {
+                <p class="px-1 py-3 text-xs text-red-600" role="alert">{{ notificationsError }}</p>
+              }
             </section>
           }
         </div>
-        <div class="w-8 h-8 bg-primary-light rounded-full flex items-center justify-center text-primary font-bold text-sm">
+        <a routerLink="/agriculteur/profil" [attr.aria-label]="'Ouvrir le profil de ' + userName" title="Mon profil" class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-sm font-bold text-primary transition hover:ring-2 hover:ring-primary/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           {{ userInitial }}
-        </div>
+        </a>
       </div>
     </header>
 

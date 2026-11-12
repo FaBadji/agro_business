@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth';
 import { DemoMarketplaceService, DemoNotification } from '../../services/demo-marketplace.service';
 
 type AdminSection =
@@ -52,7 +54,7 @@ interface AdminOrder {
   farmer: string;
   products: string;
   amount: number;
-  status: 'Livrée' | 'En cours' | 'En attente' | 'Annulée';
+  status: 'Acceptée' | 'En attente' | 'Refusée' | 'Livrée';
   date: string;
   time: string;
   productName: string;
@@ -199,10 +201,10 @@ export class AdminComponent {
 
   orders: AdminOrder[] = [
     { id: '#CMD-2025-001', client: 'Awa Diop', farmer: 'Mamadou Diop', products: 'Mangue (5kg)', amount: 5000, status: 'Livrée', date: '16/05/2025', time: '14:32', productName: 'Mangue Kent', quantity: '5 kg', unitPrice: 1000 },
-    { id: '#CMD-2025-002', client: 'El Hadji Sow', farmer: 'Khadija Sène', products: 'Tomate (10kg)', amount: 7500, status: 'En cours', date: '15/05/2025', time: '11:20', productName: 'Tomate fraîche', quantity: '10 kg', unitPrice: 750 },
+    { id: '#CMD-2025-002', client: 'El Hadji Sow', farmer: 'Khadija Sène', products: 'Tomate (10kg)', amount: 7500, status: 'En attente', date: '15/05/2025', time: '11:20', productName: 'Tomate fraîche', quantity: '10 kg', unitPrice: 750 },
     { id: '#CMD-2025-003', client: 'Mariama Sarr', farmer: 'Oumar Seck', products: 'Oignon (2kg)', amount: 12000, status: 'En attente', date: '14/05/2025', time: '09:15', productName: 'Oignon local', quantity: '2 kg', unitPrice: 6000 },
-    { id: '#CMD-2025-004', client: 'Ahmed Fall', farmer: 'Alassane Fall', products: 'Arachide (5kg)', amount: 8000, status: 'Livrée', date: '13/05/2025', time: '16:05', productName: 'Arachide', quantity: '5 kg', unitPrice: 1600 },
-    { id: '#CMD-2025-005', client: 'Fatou B.', farmer: 'Cheikh Léye', products: 'Riz local (15kg)', amount: 18000, status: 'Annulée', date: '12/05/2025', time: '10:40', productName: 'Riz local', quantity: '15 kg', unitPrice: 1200 },
+    { id: '#CMD-2025-004', client: 'Ahmed Fall', farmer: 'Alassane Fall', products: 'Arachide (5kg)', amount: 8000, status: 'Acceptée', date: '13/05/2025', time: '16:05', productName: 'Arachide', quantity: '5 kg', unitPrice: 1600 },
+    { id: '#CMD-2025-005', client: 'Fatou B.', farmer: 'Cheikh Léye', products: 'Riz local (15kg)', amount: 18000, status: 'Refusée', date: '12/05/2025', time: '10:40', productName: 'Riz local', quantity: '15 kg', unitPrice: 1200 },
   ];
 
   reports: AdminReport[] = [
@@ -313,6 +315,8 @@ export class AdminComponent {
   constructor(
     private readonly router: Router,
     private readonly marketplace: DemoMarketplaceService,
+    private readonly api: ApiService,
+    private readonly auth: AuthService,
   ) {
     this.reports.push(...marketplace.productReports.map((report) => ({
       id: report.id,
@@ -773,6 +777,13 @@ export class AdminComponent {
     this.profileDraft = { ...this.adminProfile };
     this.profileMessage = '';
     this.showProfileForm = true;
+  }
+
+  /** Déconnexion : révoque le token Sanctum, vide la session, retour à l'accueil. */
+  seDeconnecter(): void {
+    this.api.logout().subscribe({ error: () => undefined });
+    this.auth.clear();
+    void this.router.navigate(['/']);
   }
 
   saveProfile(event: Event): void {

@@ -18,6 +18,10 @@ export type StockProduct = {
 };
 
 export type CartItem = {
+  /** Identifiant du produit dans la base (nécessaire pour l'API du panier). */
+  produitId?: number;
+  /** Identifiant du producteur, pour calculer les frais par commande. */
+  producteurId?: number;
   name: string;
   unitPrice: number;
   unitLabel: string;
@@ -26,6 +30,8 @@ export type CartItem = {
 };
 
 export type MarketplaceProduct = {
+  /** Identifiant du produit dans la base (utilisé pour /api/produits/{id}). */
+  id?: number;
   name: string;
   category: string;
   price: number;
@@ -46,7 +52,7 @@ export type MarketplaceProducer = {
 export type ClientOrder = {
   reference: string;
   date: string;
-  status: 'En cours de livraison' | 'Livrée' | 'Annulée';
+  status: 'En attente' | 'Acceptée' | 'Refusée' | 'Livrée';
   amount: string;
   items: string;
 };
@@ -117,10 +123,10 @@ export class DemoMarketplaceService {
   readonly contactMessages: Array<{ name: string; email: string; subject: string; message: string }> = [];
 
   readonly clientOrders: ClientOrder[] = [
-    { reference: '#CMD-2024-00125', date: '20 Mai 2024', status: 'En cours de livraison', amount: '4 100 FCFA', items: 'Tomate fraîche, Oignon local' },
-    { reference: '#CMD-2024-00110', date: '12 Mai 2024', status: 'Livrée', amount: '2 800 FCFA', items: 'Mangue locale, Riz étuvé' },
-    { reference: '#CMD-2024-00098', date: '05 Mai 2024', status: 'Livrée', amount: '3 200 FCFA', items: 'Oignon local, Carotte' },
-    { reference: '#CMD-2024-00085', date: '28 Avril 2024', status: 'Annulée', amount: '1 500 FCFA', items: 'Piment frais' },
+    { reference: '#CMD-2024-00125', date: '20 Mai 2024', status: 'En attente', amount: '3 600 FCFA', items: 'Tomate fraîche, Oignon local' },
+    { reference: '#CMD-2024-00110', date: '12 Mai 2024', status: 'Acceptée', amount: '2 800 FCFA', items: 'Mangue locale, Riz étuvé' },
+    { reference: '#CMD-2024-00098', date: '05 Mai 2024', status: 'Acceptée', amount: '3 200 FCFA', items: 'Oignon local, Carotte' },
+    { reference: '#CMD-2024-00085', date: '28 Avril 2024', status: 'Refusée', amount: '1 500 FCFA', items: 'Piment frais' },
   ];
 
   readonly favorites = new Set<string>();
@@ -201,7 +207,7 @@ export class DemoMarketplaceService {
     this.clientOrders.unshift({
       reference,
       date: new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date()),
-      status: 'En cours de livraison',
+      status: 'En attente',
       amount: `${(subtotal + 500).toLocaleString('fr-FR')} FCFA`,
       items: this.cartItems.map((item) => `${item.name} (${item.quantity} ${item.unitLabel.split('/').pop()?.trim() ?? ''})`).join(', '),
     });

@@ -144,6 +144,8 @@ button { cursor: pointer; }
 .filter-wrap { position: relative; }
 .filter-button { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--admin-border); border-radius: 6px; background: #fff; color: var(--admin-green); font-size: 12px; font-weight: 700; }
 .filter-button svg { stroke: var(--admin-green); }
+.logout-button { color: #a33d32; border-color: #e9c5c0; }
+.logout-button:hover { background: #fdf6f5; }
 .filter-menu { position: absolute; z-index: 5; top: 48px; right: 0; width: 220px; display: grid; gap: 8px; padding: 14px; border: 1px solid var(--admin-border); border-radius: 7px; background: white; box-shadow: 0 8px 25px #00432f1a; }
 .filter-menu label, .add-user-modal label { color: #456b6e; font-size: 12px; font-weight: 600; }
 .filter-menu select, .add-user-modal input, .add-user-modal select { width: 100%; height: 39px; padding: 0 10px; border: 1px solid var(--admin-border); border-radius: 5px; background: #fff; color: var(--admin-ink); }
@@ -215,8 +217,7 @@ tbody tr:hover { background: #f8fbfa; }
 .orders-table th, .orders-table td { padding: 8px 9px; white-space: normal; }
 .order-id { max-width: 88px; overflow-wrap: anywhere; }
 .order-status, .report-status { display: inline-block; padding: 5px 8px; border: 0; border-radius: 5px; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.status-delivered { background: #dcf5e6; color: #158044; }
-.status-progress { background: #fff2d9; color: #bd7318; }
+.status-accepted { background: #dcf5e6; color: #158044; }
 .status-pending { background: #fff0d6; color: #c17a17; }
 .status-cancelled { background: #ffe4e4; color: #c94343; }
 .view-action { width: 23px; height: 25px; display: grid; place-items: center; border: 0; background: transparent; color: #66878b; }

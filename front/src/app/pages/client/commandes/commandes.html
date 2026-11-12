@@ -21,25 +21,31 @@
           <span>Commande</span><span>Date</span><span>Statut</span><span>Montant</span><span>Action</span>
         </div>
 
+        @if (loading) {
+          <p class="py-[28px] text-[14px] text-[#62645D]">Chargement de vos commandes…</p>
+        }
+        @if (loadError) {
+          <p class="py-[28px] text-[14px] text-[#A33D32]" role="alert">{{ loadError }}</p>
+        }
+        @if (!loading && visibleOrders.length === 0) {
+          <p class="py-[28px] text-[14px] text-[#62645D]">Aucune commande pour le moment. Passez votre première commande depuis le panier !</p>
+        }
+
         @for (order of visibleOrders; track order.reference) {
           <div class="grid min-h-[70px] grid-cols-[2fr_2fr_3fr_2fr_1.5fr] items-center border-b border-[#E7E7E2] px-[12px] text-[clamp(12px,1.5vw,16px)] font-semibold text-[#2D2E29]">
             <span>{{ order.reference }}</span>
             <span>{{ order.date }}</span>
             <span>
-              @if (order.status === 'En cours de livraison') {
-                <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#E4F0FF] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#3D6F9F]">
-                  <svg class="size-[clamp(15px,4vw,21px)] text-[#4C9ADB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3zM15 10h4l3 4v4h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg>
-                  En cours de livraison
-                </span>
+              @if (order.status === 'En attente') {
+                <span class="inline-flex h-[40px] items-center rounded-[6px] bg-[#FFF4DF] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#9A6700]">En attente de l’agriculteur</span>
+              } @else if (order.status === 'Acceptée') {
+                <span class="inline-flex h-[40px] items-center rounded-[6px] bg-[#EDF5E5] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#4B8E37]">Acceptée</span>
               } @else if (order.status === 'Livrée') {
-                <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#EDF5E5] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#4B8E37]">
-                  <svg class="size-[clamp(15px,4vw,21px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
-                  Livrée
-                </span>
+                <span class="inline-flex h-[40px] items-center rounded-[6px] bg-[#E4F0FF] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#3D6F9F]">Livrée</span>
               } @else {
                 <span class="inline-flex h-[40px] items-center gap-[12px] rounded-[6px] bg-[#FDEDEA] px-[16px] text-[clamp(11px,1.5vw,15px)] font-semibold text-[#E34B4B]">
                   <svg class="size-[clamp(15px,4vw,21px)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
-                  Annulée
+                  Refusée
                 </span>
               }
             </span>

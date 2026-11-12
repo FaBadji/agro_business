@@ -66,4 +66,17 @@ class AuthController extends Controller
     {
         return response()->json($request->user());
     }
+
+    public function updateMe(Request $request)
+    {
+        $data = $request->validate([
+            'nom'     => 'required|string|max:100',
+            'prenom'  => 'required|string|max:100',
+            'adresse' => 'nullable|string|max:255',
+        ]);
+
+        $request->user()->update($data);
+
+        return response()->json($request->user()->fresh());
+    }
 }
