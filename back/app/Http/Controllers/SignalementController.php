@@ -12,8 +12,8 @@ class SignalementController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'produit_id'  => 'required|exists:produits,id',
-            'motif'       => 'required|string|max:200',
+            'produit_id' => 'required|exists:produits,id',
+            'motif' => 'required|string|max:200',
             'description' => 'nullable|string',
         ]);
 
@@ -36,23 +36,23 @@ class SignalementController extends Controller
 
         Notification::create([
             'user_id' => $signaleUser->id,
-            'titre'   => 'Avertissement : signalement reçu',
+            'titre' => 'Avertissement : signalement reçu',
             'message' => "Votre produit \"{$produit->nom}\" a été signalé pour : {$data['motif']}. "
-                . "Vous avez {$nbSignaleurs}/3 signalement(s). "
-                . "Au 3ème signalement votre compte sera suspendu pour 3 mois.",
-            'type'    => 'avertissement',
+                ."Vous avez {$nbSignaleurs}/3 signalement(s). "
+                .'Au 3ème signalement votre compte sera suspendu pour 3 mois.',
+            'type' => 'avertissement',
         ]);
 
-        if ($nbSignaleurs >= 3 && !$signaleUser->estBanni()) {
+        if ($nbSignaleurs >= 3 && ! $signaleUser->estBanni()) {
             $signaleUser->update([
                 'banni_jusqu_au' => now()->addMonths(3),
             ]);
 
             Notification::create([
                 'user_id' => $signaleUser->id,
-                'titre'   => 'Compte suspendu',
+                'titre' => 'Compte suspendu',
                 'message' => 'Votre compte a été suspendu pour 3 mois suite à 3 signalements de différents utilisateurs.',
-                'type'    => 'ban',
+                'type' => 'ban',
             ]);
         }
 
@@ -75,6 +75,7 @@ class SignalementController extends Controller
         ]);
 
         $signalement->update($data);
+
         return response()->json($signalement);
     }
 
@@ -83,5 +84,13 @@ class SignalementController extends Controller
         $this->authorize('view', $signalement);
 
         return response()->json($signalement->load('client:id,nom,prenom', 'signale:id,nom,prenom', 'produit:id,nom'));
-    }       
+    }
+
+    // Admin : supprimer un signalement
+    public function destroy(Signalement $signalement)
+    {
+        $signalement->delete();
+
+        return response()->json(['message' => 'Signalement supprimé']);
+    }
 }

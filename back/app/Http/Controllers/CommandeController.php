@@ -21,7 +21,7 @@ class CommandeController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (!$panier) {
+            if (! $panier) {
                 throw ValidationException::withMessages(['panier' => 'Votre panier est vide.']);
             }
 
@@ -40,14 +40,14 @@ class CommandeController extends Controller
 
             foreach ($lignesPanier as $ligne) {
                 $produit = $produits->get($ligne->produit_id);
-                if (!$produit || $produit->quantite < $ligne->quantite) {
+                if (! $produit || $produit->quantite < $ligne->quantite) {
                     throw ValidationException::withMessages([
-                        'panier' => 'Le stock de ' . ($produit->nom ?? 'un produit') . ' est insuffisant.',
+                        'panier' => 'Le stock de '.($produit->nom ?? 'un produit').' est insuffisant.',
                     ]);
                 }
                 if ($produit->statut !== 'mure') {
                     throw ValidationException::withMessages([
-                        'panier' => $produit->nom . ' n’est pas encore disponible à la vente.',
+                        'panier' => $produit->nom.' n’est pas encore disponible à la vente.',
                     ]);
                 }
             }
@@ -80,14 +80,14 @@ class CommandeController extends Controller
                 Notification::create([
                     'user_id' => $agriculteurId,
                     'titre' => 'Nouvelle commande reçue',
-                    'message' => 'La commande n°' . $commande->id . ' vient d’être passée.',
+                    'message' => 'La commande n°'.$commande->id.' vient d’être passée.',
                     'type' => 'commande',
                 ]);
 
                 Notification::create([
                     'user_id' => $request->user()->id,
                     'titre' => 'Commande passée',
-                    'message' => 'Votre commande n°' . $commande->id . ' a bien été passée et attend la réponse de l’agriculteur.',
+                    'message' => 'Votre commande n°'.$commande->id.' a bien été passée et attend la réponse de l’agriculteur.',
                     'type' => 'commande',
                 ]);
 
@@ -102,7 +102,7 @@ class CommandeController extends Controller
         foreach ($commandes as $commande) {
             $sms->send(
                 $request->user()->telephone,
-                'Votre commande n°' . $commande->id . ' a bien été passée. Vous serez informé de la réponse de l’agriculteur.'
+                'Votre commande n°'.$commande->id.' a bien été passée. Vous serez informé de la réponse de l’agriculteur.'
             );
         }
 
@@ -151,7 +151,7 @@ class CommandeController extends Controller
 
             $transitionAutorisee = ($commande->statut === 'en_attente' && in_array($data['statut'], ['acceptee', 'refusee'], true))
                 || ($commande->statut === 'acceptee' && $data['statut'] === 'livree');
-            if (!$transitionAutorisee) {
+            if (! $transitionAutorisee) {
                 throw ValidationException::withMessages(['statut' => 'Cette commande ne peut plus changer vers ce statut.']);
             }
 
@@ -171,9 +171,9 @@ class CommandeController extends Controller
                     default => 'Commande livrée',
                 },
                 'message' => match ($data['statut']) {
-                    'acceptee' => 'L’agriculteur a accepté votre commande n°' . $commande->id . '.',
-                    'refusee' => 'L’agriculteur a refusé votre commande n°' . $commande->id . '.',
-                    default => 'L’agriculteur a indiqué que la commande n°' . $commande->id . ' est livrée.',
+                    'acceptee' => 'L’agriculteur a accepté votre commande n°'.$commande->id.'.',
+                    'refusee' => 'L’agriculteur a refusé votre commande n°'.$commande->id.'.',
+                    default => 'L’agriculteur a indiqué que la commande n°'.$commande->id.' est livrée.',
                 },
                 'type' => 'commande',
             ]);
@@ -182,9 +182,9 @@ class CommandeController extends Controller
         });
 
         $messageSms = match ($commande->statut) {
-            'acceptee' => 'Bonne nouvelle : votre commande n°' . $commande->id . ' a été acceptée par l’agriculteur.',
-            'refusee' => 'Votre commande n°' . $commande->id . ' a été refusée par l’agriculteur.',
-            default => 'L’agriculteur a indiqué que votre commande n°' . $commande->id . ' a été livrée.',
+            'acceptee' => 'Bonne nouvelle : votre commande n°'.$commande->id.' a été acceptée par l’agriculteur.',
+            'refusee' => 'Votre commande n°'.$commande->id.' a été refusée par l’agriculteur.',
+            default => 'L’agriculteur a indiqué que votre commande n°'.$commande->id.' a été livrée.',
         };
         $sms->send($commande->client?->telephone, $messageSms);
 
@@ -195,7 +195,7 @@ class CommandeController extends Controller
     public function index()
     {
         return response()->json(
-            Commande::with('client:id,nom,prenom', 'produits')->latest()->paginate(20)
+            Commande::with('client:id,nom,prenom', 'produits.agriculteur:id,nom,prenom')->latest()->paginate(20)
         );
     }
 

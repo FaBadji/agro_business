@@ -8,13 +8,14 @@
     <div class="mt-[26px] grid gap-[22px] lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,.7fr)]">
       <form (ngSubmit)="submitMessage()" #contactForm="ngForm" class="rounded-[14px] border border-[#E9E8E1] bg-white p-[20px] shadow-[0_3px_12px_rgba(27,45,24,.04)] sm:p-[26px]">
         <div class="grid gap-[15px] sm:grid-cols-2">
-          <label class="text-[12px] font-semibold text-[#3D463F]">Nom complet<input name="name" [(ngModel)]="form.name" required class="mt-[6px] h-[42px] w-full rounded-[7px] border border-[#E1E6E2] px-[12px] text-[13px] outline-none focus:border-[#77B392]" /></label>
+          <label class="text-[12px] font-semibold text-[#3D463F]">Nom complet<input name="nom" [(ngModel)]="form.nom" required class="mt-[6px] h-[42px] w-full rounded-[7px] border border-[#E1E6E2] px-[12px] text-[13px] outline-none focus:border-[#77B392]" /></label>
           <label class="text-[12px] font-semibold text-[#3D463F]">Adresse e-mail<input name="email" type="email" [(ngModel)]="form.email" required class="mt-[6px] h-[42px] w-full rounded-[7px] border border-[#E1E6E2] px-[12px] text-[13px] outline-none focus:border-[#77B392]" /></label>
         </div>
-        <label class="mt-[15px] block text-[12px] font-semibold text-[#3D463F]">Sujet<input name="subject" [(ngModel)]="form.subject" required class="mt-[6px] h-[42px] w-full rounded-[7px] border border-[#E1E6E2] px-[12px] text-[13px] outline-none focus:border-[#77B392]" /></label>
+        <label class="mt-[15px] block text-[12px] font-semibold text-[#3D463F]">Sujet<input name="sujet" [(ngModel)]="form.sujet" class="mt-[6px] h-[42px] w-full rounded-[7px] border border-[#E1E6E2] px-[12px] text-[13px] outline-none focus:border-[#77B392]" /></label>
         <label class="mt-[15px] block text-[12px] font-semibold text-[#3D463F]">Votre message<textarea name="message" [(ngModel)]="form.message" required rows="5" class="mt-[6px] w-full resize-y rounded-[7px] border border-[#E1E6E2] px-[12px] py-[10px] text-[13px] outline-none focus:border-[#77B392]"></textarea></label>
-        <button type="submit" [disabled]="contactForm.invalid" class="mt-[17px] h-[44px] rounded-[7px] bg-[#187A08] px-[20px] text-[13px] font-semibold text-white hover:bg-[#136B06] disabled:cursor-not-allowed disabled:opacity-50">Envoyer le message</button>
-        @if (submitted) { <p role="status" class="mt-[14px] rounded-[8px] bg-[#EDF5E5] px-[13px] py-[10px] text-[13px] text-[#17633E]">Message enregistré dans cette démonstration. Aucun envoi vers un serveur n’est configuré.</p> }
+        <button type="submit" [disabled]="contactForm.invalid || sending" class="mt-[17px] h-[44px] rounded-[7px] bg-[#187A08] px-[20px] text-[13px] font-semibold text-white hover:bg-[#136B06] disabled:cursor-not-allowed disabled:opacity-50">{{ sending ? 'Envoi…' : 'Envoyer le message' }}</button>
+        @if (submitted) { <p role="status" class="mt-[14px] rounded-[8px] bg-[#EDF5E5] px-[13px] py-[10px] text-[13px] text-[#17633E]">Message enregistré — l’équipe Agro-Business vous répondra par email.</p> }
+        @if (sendError) { <p role="alert" class="mt-[14px] rounded-[8px] bg-[#FDF6F5] px-[13px] py-[10px] text-[13px] text-[#A33D32]">{{ sendError }}</p> }
       </form>
       <aside class="h-fit rounded-[14px] bg-[#F0F5E9] p-[22px]">
         <h2 class="text-[17px] font-bold text-[#20231F]">Besoin d’aide ?</h2>

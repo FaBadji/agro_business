@@ -155,7 +155,7 @@
       <div class="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4 w-full">
         @for (produit of produits; track produit.id) {
           <div class="cursor-pointer" (click)="ouvrirProduits()" [title]="isLoggedIn ? 'Voir les produits' : 'Inscrivez-vous pour accéder aux produits'">
-            <app-product-card [name]="produit.nom" [price]="produit.prix" [image]="produitImage(produit)" />
+            <app-product-card [name]="produit.nom" [price]="produit.prix" [originalPrice]="produit.prix_original ?? null" [reduction]="produit.reduction_pourcentage ?? 0" [image]="produitImage(produit)" />
           </div>
         }
       </div>

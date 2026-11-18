@@ -18,16 +18,16 @@
           <strong>Notifications</strong>
           <p *ngIf="adminNotifications.length === 0">Vous êtes à jour. Aucune nouvelle notification.</p>
           <button *ngFor="let notification of adminNotifications" type="button" class="mt-2 flex w-full flex-col gap-1.5 rounded-md border-0 bg-[#f7faf8] p-2 text-left hover:bg-[#eff8f6]" (click)="selectSection('reports'); showNotifications = false">
-            <span class="text-[11px] font-bold text-[#244c50]">{{ notification.title }}</span>
+            <span class="text-[11px] font-bold text-[#244c50]">{{ notification.titre }}</span>
             <small class="text-[10px] leading-relaxed text-gray-500">{{ notification.message }}</small>
-            <time class="text-[10px] text-gray-500">{{ notification.createdAt | date:'short' }}</time>
+            <time class="text-[10px] text-gray-500">{{ notification.created_at | date:'short' }}</time>
           </button>
         </div>
       </div>
       <div class="top-action-wrap">
         <button class="account-button" type="button" aria-haspopup="true" [attr.aria-expanded]="showAccountMenu" (click)="showAccountMenu = !showAccountMenu; showNotifications = false">
           <img class="avatar avatar-admin avatar-photo" src="/assets/personne.png" alt="" />
-          <span>Admin</span>
+          <span>{{ adminProfile.prenom || 'Admin' }}</span>
           <svg class="chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
         </button>
         <div class="top-popover account-popover" *ngIf="showAccountMenu">
@@ -72,16 +72,18 @@
         <section class="dashboard-view">
           <div class="page-heading">
             <div>
-              <h1>Bonjour Admin <span aria-hidden="true">👋</span></h1>
+              <h1>Bonjour {{ adminProfile.prenom || 'Admin' }} <span aria-hidden="true">👋</span></h1>
               <p>Voici un aperçu de l'activité de votre plateforme Agro-Business.</p>
             </div>
           </div>
 
+          <p class="form-error" role="alert" *ngIf="erreurApi">{{ erreurApi }}</p>
+
           <div class="stats-grid">
-            <article class="stat-card"><span>Utilisateurs</span><strong>1 248</strong><small class="positive">+ 12%</small></article>
-            <article class="stat-card"><span>Commandes</span><strong>852</strong><small class="positive">+ 8%</small></article>
-            <article class="stat-card"><span>Revenu (CFA)</span><strong>5 320 000</strong><small class="positive">+ 15%</small></article>
-            <article class="stat-card"><span>Signalements</span><strong>23</strong><small class="negative">+ 3%</small></article>
+            <article class="stat-card"><span>Utilisateurs</span><strong>{{ stats?.total_utilisateurs ?? '…' }}</strong></article>
+            <article class="stat-card"><span>Commandes</span><strong>{{ stats?.total_commandes ?? '…' }}</strong></article>
+            <article class="stat-card"><span>Revenu (CFA)</span><strong>{{ stats?.revenu_total ?? '…' | number }}</strong></article>
+            <article class="stat-card"><span>Signalements</span><strong>{{ stats?.signalements_en_attente ?? '…' }}</strong></article>
           </div>
 
           <div class="charts-grid">
@@ -101,22 +103,21 @@
             <article class="panel users-chart">
               <h2>Répartition des utilisateurs</h2>
               <div class="donut-content">
-                <div class="donut-chart"><strong>1 248</strong></div>
+                <div class="donut-chart"><strong>{{ stats?.total_utilisateurs ?? '…' }}</strong></div>
                 <ul class="chart-legend">
-                  <li><i class="legend-farmers"></i>Agriculteurs <span>45%</span></li>
-                  <li><i class="legend-clients"></i>Clients <span>30%</span></li>
-                  <li><i class="legend-merchants"></i>Commerçants <span>22%</span></li>
-                  <li><i class="legend-other"></i>Autres <span>3%</span></li>
+                  <li><i class="legend-farmers"></i>Agriculteurs <span>{{ repartitionUtilisateurs.agriculteurs }}%</span></li>
+                  <li><i class="legend-clients"></i>Clients <span>{{ repartitionUtilisateurs.clients }}%</span></li>
+                  <li><i class="legend-other"></i>Autres rôles <span>{{ repartitionUtilisateurs.autres }}%</span></li>
                 </ul>
               </div>
             </article>
           </div>
 
           <div class="stats-grid secondary-stats">
-            <article class="stat-card"><span>Produits en ligne</span><strong>852</strong><small class="positive">+ 9%</small></article>
-            <article class="stat-card"><span>Commandes du jour</span><strong>68</strong><small class="positive">+ 9%</small></article>
-            <article class="stat-card"><span>Signalements en attente</span><strong>23</strong></article>
-            <article class="stat-card"><span>Nouveaux utilisateurs</span><strong>45</strong><small class="positive">+ 9%</small></article>
+            <article class="stat-card"><span>Produits en ligne</span><strong>{{ stats?.total_produits ?? '…' }}</strong></article>
+            <article class="stat-card"><span>Agriculteurs</span><strong>{{ stats?.total_agriculteurs ?? '…' }}</strong></article>
+            <article class="stat-card"><span>Clients</span><strong>{{ stats?.total_clients ?? '…' }}</strong></article>
+            <article class="stat-card"><span>Signalements en attente</span><strong>{{ stats?.signalements_en_attente ?? '…' }}</strong></article>
           </div>
         </section>
       </ng-container>
@@ -127,7 +128,7 @@
           <div class="user-toolbar">
             <label class="search-field">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-              <input type="search" placeholder="Rechercher un utilisateur (nom, email, téléphone)..." [(ngModel)]="searchTerm" (ngModelChange)="resetPagination()">
+              <input type="search" placeholder="Rechercher un utilisateur (nom, téléphone)..." [(ngModel)]="searchTerm" (ngModelChange)="resetPagination()">
             </label>
             <div class="filter-wrap">
               <button class="filter-button" type="button" (click)="showFilters = !showFilters">
@@ -138,7 +139,7 @@
                 <label for="role-filter">Rôle</label>
                 <select id="role-filter" [(ngModel)]="roleFilter" (ngModelChange)="resetPagination()">
                   <option value="">Tous les rôles</option>
-                  <option>Agriculteur</option><option>Client</option><option>Commerçant</option>
+                  <option *ngFor="let role of roles" [value]="role.nom">{{ role.nom }}</option>
                 </select>
                 <button type="button" (click)="roleFilter = ''; resetPagination(); showFilters = false">Réinitialiser</button>
               </div>
@@ -150,13 +151,13 @@
 
           <div class="table-wrap">
             <table>
-              <thead><tr><th>#</th><th>Nom complet</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+              <thead><tr><th>#</th><th>Nom complet</th><th>Téléphone</th><th>Adresse</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
               <tbody>
                 <tr *ngFor="let user of visibleUsers; let index = index" (click)="openUser(user)">
                   <td class="row-number">{{ (currentPage - 1) * pageSize + index + 1 }}</td>
-                  <td><span class="user-name"><span class="avatar">{{ user.name.charAt(0) }}</span>{{ user.name }}</span></td>
-                  <td>{{ user.email }}</td><td>{{ user.phone }}</td><td>{{ user.role }}</td>
-                  <td><span class="status-pill">{{ user.status }}</span></td>
+                  <td><span class="user-name"><span class="avatar">{{ (user.prenom || user.nom).charAt(0) }}</span>{{ user.prenom }} {{ user.nom }}</span></td>
+                  <td>{{ user.telephone }}</td><td>{{ user.adresse || '—' }}</td><td>{{ user.role }}</td>
+                  <td><span class="status-pill" [class.status-empty]="user.statut === 'Banni'">{{ user.statut }}</span></td>
                   <td>
                     <span class="row-actions">
                       <button type="button" aria-label="Voir le profil" title="Voir le profil" (click)="openUser(user); $event.stopPropagation()">
@@ -190,15 +191,14 @@
           <article class="detail-card">
             <div class="detail-header">
               <div class="detail-person">
-                <span class="avatar avatar-large">{{ selectedUser.name.charAt(0) }}</span>
+                <span class="avatar avatar-large">{{ (selectedUser.prenom || selectedUser.nom).charAt(0) }}</span>
                 <div>
-                  <h1>{{ selectedUser.name }}</h1>
-                  <p><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{{ selectedUser.email }}</p>
-                  <p><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a14 14 0 0 1-7-7l3-2-2-5Z"/></svg>+221 {{ selectedUser.phone }}</p>
-                  <p><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ selectedUser.address }}</p>
+                  <h1>{{ selectedUser.prenom }} {{ selectedUser.nom }}</h1>
+                  <p><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a14 14 0 0 1-7-7l3-2-2-5Z"/></svg>{{ selectedUser.telephone }}</p>
+                  <p><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ selectedUser.adresse || 'Adresse non renseignée' }}</p>
                 </div>
               </div>
-              <div class="detail-badges"><span>{{ selectedUser.role }}</span><span class="status-pill">✓ {{ selectedUser.status }}</span></div>
+              <div class="detail-badges"><span>{{ selectedUser.role }}</span><span class="status-pill">✓ {{ selectedUser.statut }}</span></div>
             </div>
             <div class="detail-tabs">
               <button type="button" [class.selected]="detailsTab === 'Informations'" (click)="detailsTab = 'Informations'">Informations</button>
@@ -206,11 +206,11 @@
               <button type="button" [class.selected]="detailsTab === 'Signalements'" (click)="detailsTab = 'Signalements'">Signalements</button>
             </div>
             <div class="detail-information" *ngIf="detailsTab === 'Informations'">
-              <div><span>Nom complet</span><strong>{{ selectedUser.name }}</strong></div>
-              <div><span>Email</span><strong>{{ selectedUser.email }}</strong></div>
-              <div><span>Téléphone</span><strong>+221 {{ selectedUser.phone }}</strong></div>
-              <div><span>Adresse</span><strong>{{ selectedUser.address }}</strong></div>
-              <div><span>Date d'inscription</span><strong>{{ selectedUser.joinedAt }}</strong></div>
+              <div><span>Nom</span><strong>{{ selectedUser.nom }}</strong></div>
+              <div><span>Prénom</span><strong>{{ selectedUser.prenom }}</strong></div>
+              <div><span>Téléphone</span><strong>{{ selectedUser.telephone }}</strong></div>
+              <div><span>Adresse</span><strong>{{ selectedUser.adresse || '—' }}</strong></div>
+              <div><span>Date d'inscription</span><strong>{{ selectedUser.createdAt }}</strong></div>
               <div><span>Rôle</span><strong>{{ selectedUser.role }}</strong></div>
             </div>
             <div class="tab-empty-state" *ngIf="detailsTab !== 'Informations'">
@@ -238,18 +238,19 @@
             <button type="button" class="add-button" (click)="openProductForm()"><span>+</span> Ajouter produit</button>
             <button type="button" class="filter-button product-detail-button" [disabled]="filteredProducts.length === 0" (click)="filteredProducts[0] && openProduct(filteredProducts[0])">Voir détail</button>
           </div>
+          <p *ngIf="productError" class="form-error role-list-error" role="alert">{{ productError }}</p>
           <div class="table-wrap">
             <table class="product-table">
               <thead><tr><th>#</th><th>Image</th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
               <tbody>
                 <tr *ngFor="let product of visibleProducts; let index = index" (click)="openProduct(product)">
                   <td class="row-number">{{ (productPage - 1) * productPageSize + index + 1 | number:'2.0-0' }}</td>
-                  <td><span class="product-image"><img *ngIf="product.imageUrl" [src]="product.imageUrl" [alt]="product.name"><span *ngIf="!product.imageUrl">{{ product.image }}</span></span></td>
-                  <td class="product-name">{{ product.name }}</td>
-                  <td>{{ product.category }}</td>
-                  <td>{{ product.price | number }} CFA</td>
-                  <td>{{ product.stock }}</td>
-                  <td><span class="status-pill" [class.status-empty]="product.stock === 0">{{ product.stock > 0 ? 'En stock' : 'Rupture' }}</span></td>
+                  <td><span class="product-image"><img *ngIf="product.imageUrl" [src]="product.imageUrl" [alt]="product.nom"><span *ngIf="!product.imageUrl">🌱</span></span></td>
+                  <td class="product-name">{{ product.nom }}</td>
+                  <td>{{ product.categorie }}</td>
+                  <td>{{ product.prix | number }} CFA</td>
+                  <td>{{ product.quantite }}</td>
+                  <td><span class="status-pill" [class.status-empty]="product.quantite === 0">{{ product.quantite > 0 ? 'En stock' : 'Rupture' }}</span></td>
                   <td><span class="row-actions">
                     <button type="button" aria-label="Modifier le produit" title="Modifier le produit" (click)="openProductForm(product); $event.stopPropagation()">
                       <svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg>
@@ -277,14 +278,15 @@
         <section class="detail-view" *ngIf="selectedProduct">
           <button type="button" class="back-link" (click)="selectedProduct = null">← <span>Retour à la liste</span></button>
           <article class="detail-card product-detail-card">
-            <div class="product-detail-image"><img *ngIf="selectedProduct.imageUrl" [src]="selectedProduct.imageUrl" [alt]="selectedProduct.name"><span *ngIf="!selectedProduct.imageUrl">{{ selectedProduct.image }}</span></div>
+            <div class="product-detail-image"><img *ngIf="selectedProduct.imageUrl" [src]="selectedProduct.imageUrl" [alt]="selectedProduct.nom"><span *ngIf="!selectedProduct.imageUrl">🌱</span></div>
             <div class="product-detail-copy">
-              <h1>{{ selectedProduct.name }}</h1>
-              <span class="product-category">{{ selectedProduct.category }}</span>
+              <h1>{{ selectedProduct.nom }}</h1>
+              <span class="product-category">{{ selectedProduct.categorie }}</span>
               <div class="detail-information">
-                <div><span>Prix</span><strong>{{ selectedProduct.price | number }} CFA</strong></div>
-                <div><span>Stock disponible</span><strong>{{ selectedProduct.stock }}</strong></div>
-                <div><span>Statut</span><strong>{{ selectedProduct.stock > 0 ? 'En stock' : 'Rupture' }}</strong></div>
+                <div><span>Prix</span><strong>{{ selectedProduct.prix | number }} CFA</strong></div>
+                <div><span>Stock disponible</span><strong>{{ selectedProduct.quantite }}</strong></div>
+                <div><span>Statut</span><strong>{{ selectedProduct.quantite > 0 ? 'En stock' : 'Rupture' }}</strong></div>
+                <div><span>Région</span><strong>{{ selectedProduct.region || '—' }}</strong></div>
               </div>
               <button type="button" class="add-button" (click)="openProductForm(selectedProduct)">Modifier le produit</button>
             </div>
@@ -309,7 +311,7 @@
               <tbody>
                 <tr *ngFor="let role of filteredRoles; let index = index">
                   <td class="row-number">{{ (index + 1 | number:'2.0-0') }}</td>
-                  <td>{{ role.name }}</td><td>{{ role.description }}</td><td>{{ role.userCount }}</td>
+                  <td>{{ role.nom }} <small *ngIf="role.builtIn" class="status-pill">système</small></td><td>{{ role.description }}</td><td>{{ role.userCount }}</td>
                   <td><span class="row-actions">
                     <button type="button" aria-label="Modifier le rôle" title="Modifier le rôle" (click)="editRole(role)">
                       <svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg>
@@ -327,16 +329,10 @@
 
         <section class="role-form-view" *ngIf="roleView === 'form'">
           <h1>{{ roleDraft.id ? 'Modifier un rôle' : 'Créer un rôle' }}</h1>
+          <p *ngIf="roleDraft.id && roleDraft.builtIn" class="role-system-notice">Ce rôle est un rôle système : seul le libellé « nom » est verrouillé, la description reste modifiable.</p>
           <form class="role-edit-form" (submit)="saveRole($event)">
-            <label>Nom du rôle *<input name="roleName" required [(ngModel)]="roleDraft.name" placeholder="Ex. Client"></label>
-            <label>Description *<textarea name="roleDescription" required [(ngModel)]="roleDraft.description" placeholder="Décrivez les permissions de ce rôle..."></textarea></label>
-            <fieldset class="permissions-list">
-              <legend>Permissions</legend>
-              <label *ngFor="let permission of availablePermissions">
-                <input type="checkbox" [checked]="roleDraft.permissions.includes(permission)" (change)="togglePermission(permission, $event)">
-                <span>{{ permission }}</span>
-              </label>
-            </fieldset>
+            <label>Nom du rôle *<input name="roleName" required [(ngModel)]="roleDraft.nom" [disabled]="!!roleDraft.id && roleDraft.builtIn" placeholder="Ex. Revendeur"></label>
+            <label>Description *<textarea name="roleDescription" required [(ngModel)]="roleDraft.description" placeholder="Décrivez l'usage de ce rôle..."></textarea></label>
             <p *ngIf="roleError" class="form-error" role="alert">{{ roleError }}</p>
             <div class="role-form-actions">
               <button type="button" class="cancel-button" (click)="cancelRoleEdit()">Annuler</button>
@@ -361,7 +357,6 @@
             <select class="table-filter order-status-filter" aria-label="Tous les états" [(ngModel)]="orderStatusFilter" (ngModelChange)="orderPage = 1">
               <option value="">Tous les états</option><option>En attente</option><option>Acceptée</option><option>Livrée</option><option>Refusée</option>
             </select>
-            <label class="period-filter"><span>Période</span><select aria-label="Période" [(ngModel)]="orderPeriodFilter" (ngModelChange)="orderPage = 1"><option value="">Toutes les périodes</option><option value="/05/2025">Mai 2025</option><option value="/04/2025">Avril 2025</option></select></label>
             <button type="button" class="add-button export-button" (click)="exportOrders()">⇩ Exporter</button>
           </div>
           <div class="table-wrap">
@@ -369,9 +364,9 @@
               <thead><tr><th>#</th><th>Client</th><th>Agriculteur</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
               <tbody>
                 <tr *ngFor="let order of visibleOrders; let index = index" (click)="openOrder(order)">
-                  <td class="order-id">{{ order.id }}</td><td>{{ order.client }}</td><td>{{ order.farmer }}</td><td>{{ order.products }}</td>
-                  <td>{{ order.amount | number }} CFA</td>
-                  <td><span class="order-status" [ngClass]="{'status-accepted': order.status === 'Acceptée' || order.status === 'Livrée', 'status-pending': order.status === 'En attente', 'status-cancelled': order.status === 'Refusée'}">{{ order.status }}</span></td>
+                  <td class="order-id">#{{ order.id }}</td><td>{{ order.client }}</td><td>{{ order.agriculteur }}</td><td>{{ order.produits }}</td>
+                  <td>{{ order.montant | number }} CFA</td>
+                  <td><span class="order-status" [ngClass]="{'status-accepted': order.statut === 'Acceptée' || order.statut === 'Livrée', 'status-pending': order.statut === 'En attente', 'status-cancelled': order.statut === 'Refusée'}">{{ order.statut }}</span></td>
                   <td>{{ order.date }}</td>
                   <td><button class="view-action" type="button" aria-label="Voir le détail de la commande" (click)="openOrder(order); $event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
                 </tr>
@@ -388,21 +383,27 @@
 
         <section class="order-detail-view" *ngIf="selectedOrder">
           <button type="button" class="back-link" (click)="selectedOrder = null">← <span>Retour à la liste</span></button>
-          <div class="order-detail-title"><h1>Commande {{ selectedOrder.id }}</h1><span class="order-status" [ngClass]="{'status-accepted': selectedOrder.status === 'Acceptée' || selectedOrder.status === 'Livrée', 'status-pending': selectedOrder.status === 'En attente', 'status-cancelled': selectedOrder.status === 'Refusée'}">{{ selectedOrder.status }}</span></div>
+          <div class="order-detail-title"><h1>Commande #{{ selectedOrder.id }}</h1><span class="order-status" [ngClass]="{'status-accepted': selectedOrder.statut === 'Acceptée' || selectedOrder.statut === 'Livrée', 'status-pending': selectedOrder.statut === 'En attente', 'status-cancelled': selectedOrder.statut === 'Refusée'}">{{ selectedOrder.statut }}</span></div>
           <article class="order-parties panel">
-            <div><strong>♙ Client</strong><span>{{ selectedOrder.client }}</span><small>+221 77 000 00 01</small></div>
-            <div><strong>♙ Agriculteur</strong><span>{{ selectedOrder.farmer }}</span><small>+221 77 123 45 67</small></div>
-            <div><strong>▦ Date</strong><span>{{ selectedOrder.date }}</span><small>{{ selectedOrder.time }}</small></div>
+            <div><strong>♙ Client</strong><span>{{ selectedOrder.client }}</span></div>
+            <div><strong>♙ Agriculteur</strong><span>{{ selectedOrder.agriculteur }}</span></div>
+            <div><strong>▦ Date</strong><span>{{ selectedOrder.date }}</span><small>{{ selectedOrder.heure }}</small></div>
           </article>
           <article class="panel order-products">
             <h2>Produits commandés</h2>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Image</th><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
-                <tbody><tr><td><span class="product-image"><img *ngIf="orderProductImage(selectedOrder.productName) as imageUrl" [src]="imageUrl" [alt]="selectedOrder.productName"><span *ngIf="!orderProductImage(selectedOrder.productName)">{{ selectedOrder.productName.includes('Mangue') ? '🥭' : selectedOrder.productName.includes('Tomate') ? '🍅' : selectedOrder.productName.includes('Oignon') ? '🧅' : '🌾' }}</span></span></td><td>{{ selectedOrder.productName }}</td><td>{{ selectedOrder.quantity }}</td><td>{{ selectedOrder.unitPrice | number }} CFA</td><td>{{ selectedOrder.amount | number }} CFA</td></tr></tbody>
+                <thead><tr><th>Image</th><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let ligne of selectedOrder.lignes">
+                    <td><span class="product-image"><img *ngIf="orderProductImage(ligne.nom) as imageUrl" [src]="imageUrl" [alt]="ligne.nom"><span *ngIf="!orderProductImage(ligne.nom)">🌾</span></span></td>
+                    <td>{{ ligne.nom }}</td><td>×{{ ligne.quantite }}</td><td>{{ ligne.prixUnitaire | number }} CFA</td><td>{{ ligne.prixUnitaire * ligne.quantite | number }} CFA</td>
+                  </tr>
+                  <tr *ngIf="selectedOrder.lignes.length === 0"><td class="empty-row" colspan="5">Aucun produit sur cette commande.</td></tr>
+                </tbody>
               </table>
             </div>
-            <div class="order-total"><strong>Montant total</strong><b>{{ selectedOrder.amount | number }} CFA</b></div>
+            <div class="order-total"><strong>Montant total</strong><b>{{ selectedOrder.montant | number }} CFA</b></div>
           </article>
         </section>
       </ng-container>
@@ -412,21 +413,20 @@
         <div class="report-toolbar">
           <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Rechercher un signalement..." [(ngModel)]="reportSearchTerm" (ngModelChange)="reportPage = 1"></label>
           <select class="table-filter" aria-label="Filtrer les statuts de signalement" [(ngModel)]="reportStatusFilter" (ngModelChange)="reportPage = 1"><option value="">Tous les statuts</option><option>En attente</option><option>Traité</option></select>
-          <select class="table-filter" aria-label="Filtrer les types de signalement" [(ngModel)]="reportTypeFilter" (ngModelChange)="reportPage = 1"><option value="">Tous les types</option><option>Produit</option><option>Utilisateur</option><option>Commande</option></select>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Type</th><th>Élément signalé</th><th>Motif</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+            <thead><tr><th>#</th><th>Produit signalé</th><th>Motif</th><th>Signalé par</th><th>Concerne</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
             <tbody>
               <tr *ngFor="let report of visibleReports">
-                <td>{{ report.id | number:'3.0-0' }}</td><td>{{ report.type }}</td><td>{{ report.item }}</td><td>{{ report.reason }}</td>
-                <td><button class="report-status" [class.status-accepted]="report.status === 'Traité'" [class.status-pending]="report.status === 'En attente'" type="button" (click)="markReportHandled(report)">{{ report.status }}</button></td><td>{{ report.date }}</td>
+                <td>{{ report.id | number:'3.0-0' }}</td><td>{{ report.produit }}</td><td>{{ report.motif }}</td><td>{{ report.signaleur }}</td><td>{{ report.signale }}</td>
+                <td><button class="report-status" [class.status-accepted]="report.statut === 'Traité'" [class.status-pending]="report.statut === 'En attente'" type="button" (click)="markReportHandled(report)">{{ report.statut }}</button></td><td>{{ report.date }}</td>
                 <td><span class="row-actions">
-                  <button type="button" aria-label="Traiter le signalement" title="Marquer comme traité" (click)="markReportHandled(report)"><svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg></button>
+                  <button type="button" aria-label="Traiter le signalement" title="Marquer comme traité" [disabled]="report.statut === 'Traité'" (click)="markReportHandled(report)"><svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg></button>
                   <button class="delete-action" type="button" aria-label="Supprimer le signalement" (click)="removeReport(report, $event)"><svg viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
                 </span></td>
               </tr>
-              <tr *ngIf="filteredReports.length === 0"><td class="empty-row" colspan="7">Aucun signalement ne correspond à vos filtres.</td></tr>
+              <tr *ngIf="filteredReports.length === 0"><td class="empty-row" colspan="8">Aucun signalement ne correspond à vos filtres.</td></tr>
             </tbody>
           </table>
         </div>
@@ -436,15 +436,16 @@
       <section class="categories-view" *ngIf="activeSection === 'categories'">
         <div class="page-heading"><h1>Liste des catégories</h1><button type="button" class="add-button" (click)="openCategoryForm()"><span>+</span> Ajouter une catégorie</button></div>
         <label class="search-field category-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Rechercher une catégorie..." [(ngModel)]="categorySearchTerm" (ngModelChange)="categoryPage = 1"></label>
+        <p *ngIf="categoryError" class="form-error role-list-error" role="alert">{{ categoryError }}</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Produit représentatif</th><th>Nom</th><th>Description</th><th>Produits</th><th>Actions</th></tr></thead>
+            <thead><tr><th>#</th><th>Nom</th><th>Description</th><th>Produits</th><th>Actions</th></tr></thead>
             <tbody>
               <tr *ngFor="let category of visibleCategories; let index = index">
-                <td>{{ ((categoryPage - 1) * categoryPageSize + index + 1) | number:'2.0-0' }}</td><td><span class="product-image"><img [src]="category.imageUrl" [alt]="'Produit représentatif de ' + category.name"></span></td><td>{{ category.name }}</td><td>{{ category.description }}</td><td>{{ category.products }}</td>
+                <td>{{ ((categoryPage - 1) * categoryPageSize + index + 1) | number:'2.0-0' }}</td><td>{{ category.nom }}</td><td>{{ category.description }}</td><td>{{ category.produits }}</td>
                 <td><span class="row-actions"><button type="button" aria-label="Modifier la catégorie" (click)="openCategoryForm(category)"><svg viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m11 13 9-9m-6 0h6v6"/></svg></button><button class="delete-action" type="button" aria-label="Supprimer la catégorie" (click)="removeCategory(category, $event)"><svg viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></span></td>
               </tr>
-              <tr *ngIf="filteredCategories.length === 0"><td class="empty-row" colspan="6">Aucune catégorie trouvée.</td></tr>
+              <tr *ngIf="filteredCategories.length === 0"><td class="empty-row" colspan="5">Aucune catégorie trouvée.</td></tr>
             </tbody>
           </table>
         </div>
@@ -453,16 +454,16 @@
 
       <section class="statistics-view" *ngIf="activeSection === 'statistics'">
         <div class="page-heading"><h1>Statistiques et rapports</h1></div>
-        <div class="statistics-toolbar"><label class="search-field"><span>▦</span><input type="text" aria-label="Période du rapport" value="01/04/2025 - 31/05/2025"></label><button type="button" class="add-button export-button" (click)="exportStatistics()">⇩ Exporter</button></div>
+        <div class="statistics-toolbar"><label class="search-field"><span>▦</span><input type="text" aria-label="Période du rapport" value="Statistiques globales de la plateforme" readonly></label><button type="button" class="add-button export-button" (click)="exportStatistics()">⇩ Exporter</button></div>
         <div class="stats-grid">
-          <article class="stat-card"><span>Ventes totales</span><strong>5 320 000 CFA</strong><small class="positive">+ 15%</small></article>
-          <article class="stat-card"><span>Commandes</span><strong>852</strong><small class="positive">+ 8%</small></article>
-          <article class="stat-card"><span>Utilisateurs actifs</span><strong>1 248</strong><small class="positive">+ 12%</small></article>
-          <article class="stat-card"><span>Panier moyen</span><strong>6 245 CFA</strong><small class="positive">+ 4%</small></article>
+          <article class="stat-card"><span>Ventes totales</span><strong>{{ stats?.revenu_total ?? '…' | number }} CFA</strong></article>
+          <article class="stat-card"><span>Commandes</span><strong>{{ stats?.total_commandes ?? '…' }}</strong></article>
+          <article class="stat-card"><span>Utilisateurs</span><strong>{{ stats?.total_utilisateurs ?? '…' }}</strong></article>
+          <article class="stat-card"><span>Panier moyen</span><strong>{{ panierMoyen | number }} CFA</strong></article>
         </div>
         <div class="charts-grid statistics-charts">
-          <article class="panel statistics-bar-panel"><h2>Évolution des ventes</h2><div class="bar-chart"><div class="bar-y-labels"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div><div class="bars"><div><i style="height:25%"></i><span>Jan</span></div><div><i style="height:35%"></i><span>Fév</span></div><div><i style="height:53%"></i><span>Mar</span></div><div><i style="height:63%"></i><span>Avr</span></div><div><i style="height:85%"></i><span>Mai</span></div><div><i style="height:98%"></i><span>Juin</span></div></div></div></article>
-          <article class="panel statistics-donut-panel"><h2>Répartition des commandes</h2><div class="donut-content"><div class="statistics-donut"></div><ul class="chart-legend"><li><i class="legend-farmers"></i>Légumes <span>43%</span></li><li><i class="legend-clients"></i>Fruits <span>27%</span></li><li><i class="legend-merchants"></i>Céréales <span>18%</span></li><li><i class="legend-other"></i>Tubercules <span>7%</span></li><li><i class="legend-blue"></i>Autres <span>5%</span></li></ul></div></article>
+          <article class="panel statistics-bar-panel"><h2>Répartition des comptes</h2><div class="bar-chart"><div class="bar-y-labels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><div class="bars"><div><i [style.height.%]="repartitionUtilisateurs.clients"></i><span>Clients</span></div><div><i [style.height.%]="repartitionUtilisateurs.agriculteurs"></i><span>Agriculteurs</span></div><div><i [style.height.%]="repartitionUtilisateurs.autres"></i><span>Autres</span></div></div></div></article>
+          <article class="panel statistics-donut-panel"><h2>Signalements</h2><div class="donut-content"><div class="statistics-donut"></div><ul class="chart-legend"><li><i class="legend-farmers"></i>En attente <span>{{ stats?.signalements_en_attente ?? 0 }}</span></li><li><i class="legend-clients"></i>Total produits <span>{{ stats?.total_produits ?? 0 }}</span></li><li><i class="legend-merchants"></i>Total commandes <span>{{ stats?.total_commandes ?? 0 }}</span></li></ul></div></article>
         </div>
       </section>
 
@@ -470,21 +471,21 @@
         <div class="page-heading"><h1>Paramètres du système</h1></div>
         <div class="settings-tabs"><button type="button" *ngFor="let tab of settingsTabs" [class.selected]="settingsTab === tab" (click)="settingsTab = tab">{{ tab }}</button></div>
         <div class="settings-grid" *ngIf="settingsTab === 'Général'">
-          <form class="settings-card" (submit)="$event.preventDefault(); saveSettings()"><h2>Informations générales</h2><label>Nom de l’application<input name="applicationName" [(ngModel)]="systemSettings.applicationName"></label><label>Version<input name="version" [(ngModel)]="systemSettings.version"></label><label>Email de contact<input name="contactEmail" type="email" [(ngModel)]="systemSettings.contactEmail"></label><label>Fuseau horaire<select name="timeZone" [(ngModel)]="systemSettings.timeZone"><option>(GMT) Afrique/Dakar</option><option>(GMT) UTC</option></select></label><button class="add-button" type="submit">Enregistrer</button><p *ngIf="settingsSaved" class="settings-saved" role="status">Paramètres enregistrés pour cette démonstration.</p></form>
+          <form class="settings-card" (submit)="$event.preventDefault(); saveSettings()"><h2>Informations générales</h2><label>Nom de l’application<input name="applicationName" [(ngModel)]="systemSettings.applicationName"></label><label>Version<input name="version" [(ngModel)]="systemSettings.version"></label><label>Email de contact<input name="contactEmail" type="email" [(ngModel)]="systemSettings.contactEmail"></label><label>Fuseau horaire<select name="timeZone" [(ngModel)]="systemSettings.timeZone"><option>(GMT) Afrique/Dakar</option><option>(GMT) UTC</option></select></label><button class="add-button" type="submit">Enregistrer</button><p *ngIf="settingsSaved" class="settings-saved" role="status">Paramètres enregistrés localement (aucune table de configuration côté serveur).</p></form>
           <article class="settings-card"><h2>Configuration système</h2><label class="toggle-row">Mode maintenance<input type="checkbox" [(ngModel)]="systemSettings.maintenance"><span></span></label><label class="toggle-row">Inscription des utilisateurs<input type="checkbox" [(ngModel)]="systemSettings.registrations"><span></span></label><label class="toggle-row">Notifications par email<input type="checkbox" [(ngModel)]="systemSettings.emailNotifications"><span></span></label><label class="toggle-row">Sauvegarde automatique<input type="checkbox" [(ngModel)]="systemSettings.autoBackup"><span></span></label></article>
         </div>
-        <div class="settings-grid single-settings" *ngIf="settingsTab === 'Sécurité'"><article class="settings-card"><h2>Sécurité du compte</h2><label class="toggle-row">Authentification à deux facteurs<input type="checkbox" [(ngModel)]="systemSettings.twoFactor"><span></span></label><label class="toggle-row">Alertes de connexion<input type="checkbox" [(ngModel)]="systemSettings.loginAlerts"><span></span></label><button type="button" class="add-button" (click)="showPasswordForm = true; passwordMessage = ''">Changer le mot de passe administrateur</button><p *ngIf="passwordMessage" class="settings-saved" role="status">{{ passwordMessage }}</p></article></div>
+        <div class="settings-grid single-settings" *ngIf="settingsTab === 'Sécurité'"><article class="settings-card"><h2>Sécurité du compte</h2><p class="settings-saved">Le changement de mot de passe passe par la réinitialisation par téléphone, gérée par le backend.</p></article></div>
         <div class="settings-grid single-settings" *ngIf="settingsTab === 'Notifications'"><article class="settings-card"><h2>Préférences de notification</h2><label class="toggle-row">Nouvelles commandes<input type="checkbox" [(ngModel)]="systemSettings.orderAlerts"><span></span></label><label class="toggle-row">Signalements à traiter<input type="checkbox" [(ngModel)]="systemSettings.reportAlerts"><span></span></label><label class="toggle-row">Notifications par email<input type="checkbox" [(ngModel)]="systemSettings.emailNotifications"><span></span></label></article></div>
       </section>
 
       <section class="admin-profile-view" *ngIf="activeSection === 'profile'">
         <div class="page-heading"><h1>Profil administrateur</h1></div>
         <article class="admin-profile-card">
-          <div class="admin-profile-overview"><img class="avatar avatar-large avatar-photo" src="/assets/personne.png" alt="" /><div><h2>{{ adminProfile.fullName }}</h2><p>{{ adminProfile.email }}</p><p>{{ adminProfile.role }}</p><p>{{ adminProfile.address }}</p></div></div>
-          <div class="profile-actions"><button type="button" class="filter-button" (click)="openProfileForm()">✎ Modifier le profil</button><button type="button" class="filter-button" (click)="showPasswordForm = true; passwordMessage = ''">♙ Changer le mot de passe</button><button type="button" class="filter-button logout-button" (click)="seDeconnecter()">⏻ Se déconnecter</button></div>
+          <div class="admin-profile-overview"><img class="avatar avatar-large avatar-photo" src="/assets/personne.png" alt="" /><div><h2>{{ adminProfile.prenom }} {{ adminProfile.nom }}</h2><p>{{ adminProfile.telephone }}</p><p>{{ adminProfile.role }}</p><p>{{ adminProfile.adresse }}</p></div></div>
+          <div class="profile-actions"><button type="button" class="filter-button" (click)="openProfileForm()">✎ Modifier le profil</button><button type="button" class="filter-button logout-button" (click)="seDeconnecter()">⏻ Se déconnecter</button></div>
         </article>
-        <article class="admin-profile-card personal-info"><h2>Informations personnelles</h2><div class="detail-information"><div><span>Nom complet</span><strong>{{ adminProfile.fullName }}</strong></div><div><span>Email</span><strong>{{ adminProfile.email }}</strong></div><div><span>Téléphone</span><strong>{{ adminProfile.phone }}</strong></div><div><span>Rôle</span><strong>{{ adminProfile.role }}</strong></div><div><span>Date de création</span><strong>{{ adminProfile.createdAt }}</strong></div></div></article>
         <p *ngIf="profileMessage" class="settings-saved" role="status">{{ profileMessage }}</p>
+        <article class="admin-profile-card personal-info"><h2>Informations personnelles</h2><div class="detail-information"><div><span>Prénom</span><strong>{{ adminProfile.prenom }}</strong></div><div><span>Nom</span><strong>{{ adminProfile.nom }}</strong></div><div><span>Téléphone</span><strong>{{ adminProfile.telephone }}</strong></div><div><span>Rôle</span><strong>{{ adminProfile.role }}</strong></div><div><span>Date de création</span><strong>{{ adminProfile.createdAt || '—' }}</strong></div></div></article>
         <article class="admin-profile-card quick-links"><h2>Accès rapides</h2><button type="button" (click)="selectSection('settings')">⚙ Paramètres du système <span>›</span></button><button type="button" (click)="selectSection('roles')">♢ Gestion des rôles <span>›</span></button><button type="button" (click)="selectSection('users')">♙ Liste des utilisateurs <span>›</span></button><button type="button" (click)="selectSection('orders')">☷ Liste des commandes <span>›</span></button></article>
       </section>
     </main>
@@ -492,12 +493,14 @@
 
   <div class="modal-backdrop" *ngIf="showAddUser" (click)="closeAddUser()">
     <form class="add-user-modal" (submit)="addUser($event)" (click)="$event.stopPropagation()">
-      <div class="modal-heading"><div><h2>Ajouter un utilisateur</h2><p>Renseignez les informations du nouvel utilisateur.</p></div><button type="button" aria-label="Fermer" (click)="closeAddUser()">×</button></div>
-      <label>Nom complet<input name="name" required [(ngModel)]="newUser.name" placeholder="Ex. Awa Diop"></label>
-      <label>Email<input name="email" type="email" required [(ngModel)]="newUser.email" placeholder="nom@exemple.com"></label>
-      <label>Téléphone<input name="phone" [(ngModel)]="newUser.phone" placeholder="77 123 45 67"></label>
-      <label>Rôle<select name="role" [(ngModel)]="newUser.role"><option>Agriculteur</option><option>Client</option><option>Commerçant</option></select></label>
-      <label>Adresse<input name="address" [(ngModel)]="newUser.address" placeholder="Ville, Sénégal"></label>
+      <div class="modal-heading"><div><h2>Ajouter un utilisateur</h2><p>Le compte est créé via le backend (téléphone unique).</p></div><button type="button" aria-label="Fermer" (click)="closeAddUser()">×</button></div>
+      <label>Prénom<input name="prenom" required [(ngModel)]="newUser.prenom" placeholder="Ex. Awa"></label>
+      <label>Nom<input name="nom" required [(ngModel)]="newUser.nom" placeholder="Ex. Diop"></label>
+      <label>Téléphone<input name="telephone" required [(ngModel)]="newUser.telephone" placeholder="77 123 45 67"></label>
+      <label>Adresse<input name="adresse" [(ngModel)]="newUser.adresse" placeholder="Ville, Sénégal"></label>
+      <label>Rôle<select name="role" [(ngModel)]="newUser.roleId" required><option [ngValue]="null" disabled>Choisir un rôle</option><option *ngFor="let role of roles" [ngValue]="role.id">{{ role.nom }}</option></select></label>
+      <label>Mot de passe<input name="password" type="password" required [(ngModel)]="newUser.password" placeholder="6 caractères minimum"></label>
+      <label>Confirmation<input name="passwordConfirmation" type="password" required [(ngModel)]="newUser.passwordConfirmation"></label>
       <p class="form-error" role="alert" *ngIf="addUserError">{{ addUserError }}</p>
       <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeAddUser()">Annuler</button><button type="submit" class="add-button">Ajouter l'utilisateur</button></div>
     </form>
@@ -505,12 +508,14 @@
 
   <div class="modal-backdrop" *ngIf="showProductForm" (click)="closeProductForm()">
     <form class="add-user-modal" (submit)="saveProduct($event)" (click)="$event.stopPropagation()">
-      <div class="modal-heading"><div><h2>{{ editingProductId ? 'Modifier le produit' : 'Ajouter un produit' }}</h2><p>Les modifications sont conservées dans cette démonstration.</p></div><button type="button" aria-label="Fermer" (click)="closeProductForm()">×</button></div>
-      <label>Nom du produit<input name="productName" required [(ngModel)]="productDraft.name" placeholder="Ex. Mangue Kent"></label>
-      <label>Catégorie<select name="productCategory" [(ngModel)]="productDraft.category"><option *ngFor="let category of productCategories" [value]="category">{{ category }}</option><option *ngIf="!productCategories.includes(productDraft.category)" [value]="productDraft.category">{{ productDraft.category }}</option></select></label>
-      <label>Prix (CFA)<input name="productPrice" type="number" min="1" required [(ngModel)]="productDraft.price"></label>
-      <label>Stock<input name="productStock" type="number" min="0" required [(ngModel)]="productDraft.stock"></label>
-      <label>Image (emoji)<input name="productImage" [(ngModel)]="productDraft.image" maxlength="4"></label>
+      <div class="modal-heading"><div><h2>{{ editingProductId ? 'Modifier le produit' : 'Ajouter un produit' }}</h2><p>Enregistré dans la base via le backend.</p></div><button type="button" aria-label="Fermer" (click)="closeProductForm()">×</button></div>
+      <label>Nom du produit<input name="productName" required [(ngModel)]="productDraft.nom" placeholder="Ex. Mangue Kent"></label>
+      <label>Catégorie<select name="productCategory" required [(ngModel)]="productDraft.categorieId"><option *ngFor="let category of categories" [ngValue]="category.id">{{ category.nom }}</option></select></label>
+      <label>Description<textarea name="productDescription" [(ngModel)]="productDraft.description" rows="3"></textarea></label>
+      <label>Prix (CFA)<input name="productPrice" type="number" min="1" required [(ngModel)]="productDraft.prix"></label>
+      <label>Quantité<input name="productStock" type="number" min="0" required [(ngModel)]="productDraft.quantite"></label>
+      <label>Région<input name="productRegion" [(ngModel)]="productDraft.region" placeholder="Ex. Kaolack"></label>
+      <label>Image<input name="productImage" type="file" accept="image/jpeg,image/png,image/webp" (change)="onProductImageSelected($event)"></label>
       <p *ngIf="productError" class="form-error" role="alert">{{ productError }}</p>
       <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeProductForm()">Annuler</button><button type="submit" class="add-button">Enregistrer</button></div>
     </form>
@@ -518,15 +523,9 @@
 
   <div class="modal-backdrop" *ngIf="showCategoryForm" (click)="closeCategoryForm()">
     <form class="add-user-modal" (submit)="saveCategory($event)" (click)="$event.stopPropagation()">
-      <div class="modal-heading"><div><h2>{{ editingCategoryId ? 'Modifier la catégorie' : 'Ajouter une catégorie' }}</h2><p>Complétez les informations de la catégorie.</p></div><button type="button" aria-label="Fermer" (click)="closeCategoryForm()">×</button></div>
-      <label>Nom<input name="categoryName" required [(ngModel)]="categoryDraft.name" placeholder="Ex. Fruits"></label>
+      <div class="modal-heading"><div><h2>{{ editingCategoryId ? 'Modifier la catégorie' : 'Ajouter une catégorie' }}</h2><p>Enregistrée dans la base via le backend.</p></div><button type="button" aria-label="Fermer" (click)="closeCategoryForm()">×</button></div>
+      <label>Nom<input name="categoryName" required [(ngModel)]="categoryDraft.nom" placeholder="Ex. Fruits"></label>
       <label>Description<input name="categoryDescription" required [(ngModel)]="categoryDraft.description" placeholder="Description de la catégorie"></label>
-      <label>Image représentative
-        <select name="categoryImage" [(ngModel)]="categoryDraft.imageUrl">
-          <option *ngFor="let image of categoryImageOptions" [value]="image.imageUrl">{{ image.label }}</option>
-        </select>
-      </label>
-      <label>Nombre de produits<input name="categoryProducts" type="number" min="0" [(ngModel)]="categoryDraft.products"></label>
       <p *ngIf="categoryError" class="form-error" role="alert">{{ categoryError }}</p>
       <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeCategoryForm()">Annuler</button><button type="submit" class="add-button">Enregistrer</button></div>
     </form>
@@ -535,23 +534,11 @@
   <div class="modal-backdrop" *ngIf="showProfileForm" (click)="showProfileForm = false">
     <form class="add-user-modal" (submit)="saveProfile($event)" (click)="$event.stopPropagation()">
       <div class="modal-heading"><div><h2>Modifier le profil</h2><p>Mettez à jour vos informations administrateur.</p></div><button type="button" aria-label="Fermer" (click)="showProfileForm = false">×</button></div>
-      <label>Nom complet<input name="profileName" required [(ngModel)]="profileDraft.fullName"></label>
-      <label>Email<input name="profileEmail" type="email" required [(ngModel)]="profileDraft.email"></label>
-      <label>Téléphone<input name="profilePhone" [(ngModel)]="profileDraft.phone"></label>
-      <label>Adresse<input name="profileAddress" [(ngModel)]="profileDraft.address"></label>
-      <p *ngIf="profileMessage" class="form-error" role="alert">{{ profileMessage }}</p>
+      <label>Prénom<input name="profilePrenom" required [(ngModel)]="profileDraft.prenom"></label>
+      <label>Nom<input name="profileNom" required [(ngModel)]="profileDraft.nom"></label>
+      <label>Adresse<input name="profileAdresse" [(ngModel)]="profileDraft.adresse"></label>
+      <p *ngIf="profileError" class="form-error" role="alert">{{ profileError }}</p>
       <div class="modal-actions"><button type="button" class="cancel-button" (click)="showProfileForm = false">Annuler</button><button type="submit" class="add-button">Enregistrer</button></div>
-    </form>
-  </div>
-
-  <div class="modal-backdrop" *ngIf="showPasswordForm" (click)="showPasswordForm = false">
-    <form class="add-user-modal" (submit)="savePassword($event)" (click)="$event.stopPropagation()">
-      <div class="modal-heading"><div><h2>Changer le mot de passe</h2><p>Choisissez un nouveau mot de passe.</p></div><button type="button" aria-label="Fermer" (click)="showPasswordForm = false">×</button></div>
-      <label>Mot de passe actuel<input name="currentPassword" type="password" required [(ngModel)]="passwordDraft.current" autocomplete="current-password"></label>
-      <label>Nouveau mot de passe<input name="newPassword" type="password" required minlength="8" [(ngModel)]="passwordDraft.next" autocomplete="new-password"></label>
-      <label>Confirmer le mot de passe<input name="confirmNewPassword" type="password" required [(ngModel)]="passwordDraft.confirm" autocomplete="new-password"></label>
-      <p *ngIf="passwordMessage" class="form-error" role="alert">{{ passwordMessage }}</p>
-      <div class="modal-actions"><button type="button" class="cancel-button" (click)="showPasswordForm = false">Annuler</button><button type="submit" class="add-button">Enregistrer</button></div>
     </form>
   </div>
 </div>

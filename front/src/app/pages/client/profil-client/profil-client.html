@@ -5,7 +5,7 @@
     <h1 class="text-[28px] font-bold text-[#20231F]">Mon profil</h1>
     <section class="mt-[18px] flex flex-wrap items-center gap-[16px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">
       <img src="/assets/profil/6183e.png" alt="" class="size-[64px] rounded-full object-cover" />
-      <div class="min-w-[220px] flex-1"><h2 class="text-[18px] font-bold text-[#20231F]">{{ profile.name }}</h2><p class="mt-[4px] text-[13px] text-[#68716A]">Compte client</p></div>
+      <div class="min-w-[220px] flex-1"><h2 class="text-[18px] font-bold text-[#20231F]">{{ profile.prenom }} {{ profile.nom }}</h2><p class="mt-[4px] text-[13px] text-[#68716A]">Compte client</p></div>
       @if (editing) {
         <button type="button" (click)="cancelEditing()" class="h-[40px] rounded-[7px] border border-[#B8D4A7] px-[14px] text-[12px] font-semibold text-[#17633E] hover:bg-[#F7FAF3]">Annuler</button>
       } @else {
@@ -14,20 +14,22 @@
     </section>
     @if (editing) {
       <form (ngSubmit)="saveProfile()" class="mt-[14px] grid gap-[13px] rounded-[12px] border border-[#E9E8E1] bg-white p-[18px] sm:grid-cols-2">
-        <label class="text-[12px] font-semibold text-[#3D463F]">Nom complet<input name="name" [(ngModel)]="profile.name" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
-        <label class="text-[12px] font-semibold text-[#3D463F]">E-mail<input name="email" type="email" [(ngModel)]="profile.email" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
-        <label class="text-[12px] font-semibold text-[#3D463F]">Téléphone<input name="phone" [(ngModel)]="profile.phone" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
-        <label class="text-[12px] font-semibold text-[#3D463F]">Adresse<input name="address" [(ngModel)]="profile.address" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Prénom<input name="prenom" [(ngModel)]="profile.prenom" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Nom<input name="nom" [(ngModel)]="profile.nom" required class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Téléphone (non modifiable)<input name="telephone" [ngModel]="profile.telephone" [disabled]="true" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px] opacity-60" /></label>
+        <label class="text-[12px] font-semibold text-[#3D463F]">Adresse<input name="adresse" [(ngModel)]="profile.adresse" class="mt-[5px] h-[40px] w-full rounded-[7px] border border-[#E1E6E2] px-[11px] text-[13px]" /></label>
         <button type="submit" class="h-[40px] rounded-[7px] bg-[#187A08] text-[12px] font-semibold text-white sm:col-span-2">Enregistrer</button>
       </form>
     }
-    @if (saved) { <p role="status" class="mt-[10px] text-[12px] text-[#17633E]">Profil mis à jour pour cette session.</p> }
+    @if (saveError) { <p role="alert" class="mt-[10px] text-[12px] text-[#A33D32]">{{ saveError }}</p> }
+    @if (saved) { <p role="status" class="mt-[10px] text-[12px] text-[#17633E]">Profil mis à jour dans la base.</p> }
     <section class="mt-[18px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">
       <div class="flex flex-wrap items-center justify-between gap-[12px]"><h2 class="text-[17px] font-bold text-[#20231F]">Mes informations</h2><a routerLink="/client/commandes" class="text-[12px] font-semibold text-[#187A08] underline">Voir mes commandes</a></div>
       <dl class="mt-[12px] divide-y divide-[#ECECE7] text-[13px]">
-        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">E-mail</dt><dd class="text-[#252621]">{{ profile.email }}</dd></div>
-        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Téléphone</dt><dd class="text-[#252621]">{{ profile.phone }}</dd></div>
-        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Adresse</dt><dd class="text-[#252621]">{{ profile.address }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Prénom</dt><dd class="text-[#252621]">{{ profile.prenom }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Nom</dt><dd class="text-[#252621]">{{ profile.nom }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Téléphone</dt><dd class="text-[#252621]">{{ profile.telephone }}</dd></div>
+        <div class="flex gap-[20px] py-[11px]"><dt class="w-[150px] text-[#68716A]">Adresse</dt><dd class="text-[#252621]">{{ profile.adresse || '—' }}</dd></div>
       </dl>
     </section>
     <section class="mt-[18px] rounded-[14px] border border-[#E9E8E1] bg-white p-[20px]">

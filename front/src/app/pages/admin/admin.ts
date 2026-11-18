@@ -1,10 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import {
+  API_BASE_URL,
+  ApiService,
+  type ApiCommande,
+  type ApiCommandeStatut,
+  type ApiCategorie,
+  type ApiNotification,
+  type ApiProduit,
+  type ApiProduitPayload,
+  type ApiRole,
+  type ApiSignalement,
+  type ApiStatistiques,
+  type ApiUser,
+} from '../../services/api.service';
 import { AuthService } from '../../services/auth';
-import { DemoMarketplaceService, DemoNotification } from '../../services/demo-marketplace.service';
 
 type AdminSection =
   | 'dashboard'
@@ -19,65 +31,77 @@ type AdminSection =
   | 'profile';
 type SettingsTab = 'Général' | 'Sécurité' | 'Notifications';
 
+type AdminOrderStatut = 'Acceptée' | 'En attente' | 'Refusée' | 'Livrée';
+
+/** Compte utilisateur affiché dans l'espace admin (issu de GET /api/admin/utilisateurs). */
 interface AdminUser {
-  name: string;
-  email: string;
-  phone: string;
+  id: number;
+  nom: string;
+  prenom: string;
+  telephone: string;
+  adresse: string;
+  roleId: number | null;
   role: string;
-  status: 'Actif' | 'En attente';
-  address: string;
-  joinedAt: string;
+  statut: 'Actif' | 'Banni';
+  createdAt: string;
 }
 
+/** Rôle affiché dans l'espace admin (issu de GET /api/roles). */
 interface AdminRole {
   id: number;
-  name: string;
+  nom: string;
   description: string;
   userCount: number;
-  permissions: string[];
-  builtIn?: boolean;
+  builtIn: boolean;
 }
 
+/** Produit affiché dans l'espace admin (issu de GET /api/admin/produits). */
 interface AdminProduct {
   id: number;
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  image: string;
-  imageUrl?: string;
-}
-
-interface AdminOrder {
-  id: string;
-  client: string;
-  farmer: string;
-  products: string;
-  amount: number;
-  status: 'Acceptée' | 'En attente' | 'Refusée' | 'Livrée';
-  date: string;
-  time: string;
-  productName: string;
-  quantity: string;
-  unitPrice: number;
-}
-
-interface AdminReport {
-  id: number;
-  type: 'Produit' | 'Utilisateur' | 'Commande';
-  item: string;
-  reason: string;
-  status: 'En attente' | 'Traité';
-  date: string;
-}
-
-interface AdminCategory {
-  id: number;
-  name: string;
+  nom: string;
+  categorieId: number | null;
+  categorie: string;
   description: string;
-  products: number;
+  prix: number;
+  quantite: number;
+  region: string;
   imageUrl: string;
 }
+
+/** Commande affichée dans l'espace admin (issu de GET /api/admin/commandes). */
+interface AdminOrder {
+  id: number;
+  client: string;
+  agriculteur: string;
+  produits: string;
+  montant: number;
+  statut: AdminOrderStatut;
+  date: string;
+  heure: string;
+  lignes: Array<{ nom: string; quantite: number; prixUnitaire: number }>;
+}
+
+/** Signalement affiché dans l'espace admin (issu de GET /api/admin/signalements). */
+interface AdminReport {
+  id: number;
+  produit: string;
+  signaleur: string;
+  signale: string;
+  motif: string;
+  statut: 'En attente' | 'Traité';
+  date: string;
+}
+
+/** Catégorie affichée dans l'espace admin (issue de GET /api/categories). */
+interface AdminCategory {
+  id: number;
+  nom: string;
+  description: string;
+  produits: number;
+}
+
+/** Statuts système que l'administrateur ne peut ni renommer ni supprimer. */
+const ROLES_SYSTEME = ['admin', 'agriculteur', 'client'];
 
 @Component({
   selector: 'app-admin',
@@ -86,15 +110,7 @@ interface AdminCategory {
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
-export class AdminComponent {
-  readonly availablePermissions = [
-    'Voir les utilisateurs',
-    'Voir les produits',
-    'Voir les commandes',
-    'Gérer les signalements',
-    'Gérer les rôles',
-  ];
-
+export class AdminComponent implements OnInit {
   readonly navigation: { id: AdminSection; label: string; icon: string }[] = [
     { id: 'dashboard', label: 'Tableau de bord', icon: 'dashboard' },
     { id: 'users', label: 'Utilisateurs', icon: 'users' },
@@ -108,130 +124,21 @@ export class AdminComponent {
     { id: 'profile', label: 'Profil', icon: 'profile' },
   ];
 
-  users: AdminUser[] = [
-    {
-      name: 'Mamadou Diop',
-      email: 'mamadou@gmail.com',
-      phone: '77 123 45 67',
-      role: 'Agriculteur',
-      status: 'Actif',
-      address: 'Saint-Louis, Sénégal',
-      joinedAt: '12 mars 2024',
-    },
-    {
-      name: 'Fatou Ndiaye',
-      email: 'fatou@gmail.com',
-      phone: '76 987 65 43',
-      role: 'Client',
-      status: 'Actif',
-      address: 'Dakar, Sénégal',
-      joinedAt: '18 mars 2024',
-    },
-    {
-      name: 'Oumar Sarr',
-      email: 'oumar@gmail.com',
-      phone: '77 654 32 10',
-      role: 'Commerçant',
-      status: 'Actif',
-      address: 'Thiès, Sénégal',
-      joinedAt: '25 mars 2024',
-    },
-    {
-      name: 'Aïssatou Fall',
-      email: 'aissatou@gmail.com',
-      phone: '78 123 45 78',
-      role: 'Client',
-      status: 'Actif',
-      address: 'Dakar, Sénégal',
-      joinedAt: '2 avril 2024',
-    },
-    {
-      name: 'Alpha Diop',
-      email: 'alpha@gmail.com',
-      phone: '77 321 09 87',
-      role: 'Agriculteur',
-      status: 'Actif',
-      address: 'Kaolack, Sénégal',
-      joinedAt: '10 avril 2024',
-    },
-    {
-      name: 'Mariama Ba',
-      email: 'mariama@gmail.com',
-      phone: '78 456 78 90',
-      role: 'Client',
-      status: 'Actif',
-      address: 'Saint-Louis, Sénégal',
-      joinedAt: '14 avril 2024',
-    },
-    {
-      name: 'Cheikh Faye',
-      email: 'cheikh@gmail.com',
-      phone: '76 543 21 09',
-      role: 'Commerçant',
-      status: 'Actif',
-      address: 'Mbour, Sénégal',
-      joinedAt: '20 avril 2024',
-    },
-    {
-      name: 'Aminata Kane',
-      email: 'aminata@gmail.com',
-      phone: '77 112 34 56',
-      role: 'Agriculteur',
-      status: 'Actif',
-      address: 'Louga, Sénégal',
-      joinedAt: '26 avril 2024',
-    },
-  ];
+  // Données chargées depuis le backend Laravel (Sanctum)
+  users: AdminUser[] = [];
+  roles: AdminRole[] = [];
+  products: AdminProduct[] = [];
+  orders: AdminOrder[] = [];
+  reports: AdminReport[] = [];
+  categories: AdminCategory[] = [];
+  apiNotifications: ApiNotification[] = [];
 
-  roles: AdminRole[] = [
-    { id: 1, name: 'Client', description: 'Accès aux achats et commandes', userCount: 842, permissions: ['Voir les produits'], builtIn: true },
-    { id: 2, name: 'Agriculteur', description: 'Vente de produits agricoles', userCount: 386, permissions: ['Voir les produits', 'Voir les commandes'], builtIn: true },
-    { id: 3, name: 'Commerçant', description: 'Achat en gros et revente', userCount: 95, permissions: ['Voir les produits', 'Voir les commandes'], builtIn: true },
-    { id: 4, name: 'Administrateur', description: 'Gestion complète du système', userCount: 2, permissions: [...this.availablePermissions], builtIn: true },
-  ];
-
-  products: AdminProduct[] = [
-    { id: 1, name: 'Mangue Kent', category: 'Fruits', price: 1000, stock: 50, image: '🥭', imageUrl: '/assets/mangue.png' },
-    { id: 2, name: 'Tomate fraîche', category: 'Légumes', price: 750, stock: 80, image: '🍅', imageUrl: '/assets/tomate fraiche.png' },
-    { id: 3, name: 'Oignon local', category: 'Légumes', price: 600, stock: 120, image: '🧅', imageUrl: '/assets/ogon local.png' },
-    { id: 4, name: 'Carotte', category: 'Légumes', price: 800, stock: 40, image: '🥕' },
-    { id: 5, name: 'Manioc racine', category: 'Féculents', price: 1500, stock: 60, image: '🥔', imageUrl: '/assets/manioc local.png' },
-    { id: 6, name: 'Riz local', category: 'Céréales', price: 1200, stock: 150, image: '🌾', imageUrl: '/assets/riz local.png' },
-  ];
-
-  orders: AdminOrder[] = [
-    { id: '#CMD-2025-001', client: 'Awa Diop', farmer: 'Mamadou Diop', products: 'Mangue (5kg)', amount: 5000, status: 'Livrée', date: '16/05/2025', time: '14:32', productName: 'Mangue Kent', quantity: '5 kg', unitPrice: 1000 },
-    { id: '#CMD-2025-002', client: 'El Hadji Sow', farmer: 'Khadija Sène', products: 'Tomate (10kg)', amount: 7500, status: 'En attente', date: '15/05/2025', time: '11:20', productName: 'Tomate fraîche', quantity: '10 kg', unitPrice: 750 },
-    { id: '#CMD-2025-003', client: 'Mariama Sarr', farmer: 'Oumar Seck', products: 'Oignon (2kg)', amount: 12000, status: 'En attente', date: '14/05/2025', time: '09:15', productName: 'Oignon local', quantity: '2 kg', unitPrice: 6000 },
-    { id: '#CMD-2025-004', client: 'Ahmed Fall', farmer: 'Alassane Fall', products: 'Arachide (5kg)', amount: 8000, status: 'Acceptée', date: '13/05/2025', time: '16:05', productName: 'Arachide', quantity: '5 kg', unitPrice: 1600 },
-    { id: '#CMD-2025-005', client: 'Fatou B.', farmer: 'Cheikh Léye', products: 'Riz local (15kg)', amount: 18000, status: 'Refusée', date: '12/05/2025', time: '10:40', productName: 'Riz local', quantity: '15 kg', unitPrice: 1200 },
-  ];
-
-  reports: AdminReport[] = [
-    { id: 1, type: 'Produit', item: 'Mangue Kent', reason: 'Description incorrecte', status: 'En attente', date: '16/05/2025' },
-    { id: 2, type: 'Utilisateur', item: 'Mamadou Diop', reason: 'Faux profil', status: 'Traité', date: '15/05/2025' },
-    { id: 3, type: 'Commande', item: '#CMD-2025-002', reason: 'Commande non reçue', status: 'En attente', date: '15/05/2025' },
-    { id: 4, type: 'Produit', item: 'Tomate fraîche', reason: 'Produit non conforme', status: 'En attente', date: '14/05/2025' },
-    { id: 5, type: 'Utilisateur', item: 'Oumar Sarr', reason: 'Comportement inapproprié', status: 'Traité', date: '13/05/2025' },
-  ];
-
-  categories: AdminCategory[] = [
-    { id: 1, imageUrl: '/assets/maquette/f_tomate.jpg', name: 'Légumes', description: 'Légumes frais et de saison', products: 245 },
-    { id: 2, imageUrl: '/assets/maquette/f_mangue.jpg', name: 'Fruits', description: 'Fruits locaux et exotiques', products: 189 },
-    { id: 3, imageUrl: '/assets/maquette/f_riz.jpg', name: 'Céréales', description: 'Céréales et dérivés', products: 120 },
-    { id: 4, imageUrl: '/assets/manioc local.png', name: 'Tubercules', description: 'Patates, manioc, ignames', products: 96 },
-    { id: 5, imageUrl: '/assets/maquette/f_piment.jpg', name: 'Épices', description: 'Épices et aromates', products: 85 },
-    { id: 6, imageUrl: '/assets/maquette/chou.jpg', name: 'Autres', description: 'Autres produits agricoles', products: 40 },
-  ];
-
-  readonly categoryImageOptions = [
-    { label: 'Tomate', imageUrl: '/assets/maquette/f_tomate.jpg' },
-    { label: 'Mangue', imageUrl: '/assets/maquette/f_mangue.jpg' },
-    { label: 'Riz', imageUrl: '/assets/maquette/f_riz.jpg' },
-    { label: 'Manioc', imageUrl: '/assets/manioc local.png' },
-    { label: 'Piment', imageUrl: '/assets/maquette/f_piment.jpg' },
-    { label: 'Chou', imageUrl: '/assets/maquette/chou.jpg' },
-  ];
+  /** Indicateurs globaux issus de GET /api/admin/statistiques. */
+  stats: ApiStatistiques | null = null;
+  /** Indique qu'un (re)chargement global est en cours. */
+  chargement = true;
+  /** Message d'erreur réseau affiché sur le tableau de bord. */
+  erreurApi = '';
 
   activeSection: AdminSection = 'dashboard';
   selectedUser: AdminUser | null = null;
@@ -246,7 +153,7 @@ export class AdminComponent {
   currentPage = 1;
   pageSize = 10;
   detailsTab: 'Informations' | 'Commandes' | 'Signalements' = 'Informations';
-  newUser: AdminUser = this.emptyUser();
+  newUser = this.emptyUser();
   roleSearchTerm = '';
   roleView: 'list' | 'form' = 'list';
   roleDraft: AdminRole = this.emptyRole();
@@ -258,19 +165,18 @@ export class AdminComponent {
   productPageSize = 10;
   showProductForm = false;
   productError = '';
-  productDraft: AdminProduct = this.emptyProduct();
+  productDraft = this.emptyProduct();
+  productImageFile: File | null = null;
   editingProductId: number | null = null;
   orderSearchTerm = '';
   orderViewFilter = '';
   orderStatusFilter = '';
   orderDateFilter = '';
-  orderPeriodFilter = '';
   orderPage = 1;
   orderPageSize = 10;
   selectedOrder: AdminOrder | null = null;
   reportSearchTerm = '';
   reportStatusFilter = '';
-  reportTypeFilter = '';
   reportPage = 1;
   reportPageSize = 10;
   categorySearchTerm = '';
@@ -292,64 +198,261 @@ export class AdminComponent {
     registrations: true,
     emailNotifications: true,
     autoBackup: true,
-    twoFactor: false,
-    loginAlerts: true,
     orderAlerts: true,
     reportAlerts: true,
   };
   adminProfile = {
-    fullName: 'Abdoulaye Ndiaye',
-    email: 'admin@agro-business.com',
-    phone: '+221 77 123 45 67',
-    address: 'Saint-Louis, Sénégal',
+    prenom: '',
+    nom: '',
+    telephone: '',
+    adresse: '',
     role: 'Administrateur',
-    createdAt: '01 mars 2024',
+    createdAt: '',
   };
   profileDraft = { ...this.adminProfile };
   showProfileForm = false;
   profileMessage = '';
-  showPasswordForm = false;
-  passwordDraft = { current: '', next: '', confirm: '' };
-  passwordMessage = '';
+  profileError = '';
 
   constructor(
     private readonly router: Router,
-    private readonly marketplace: DemoMarketplaceService,
     private readonly api: ApiService,
     private readonly auth: AuthService,
-  ) {
-    this.reports.push(...marketplace.productReports.map((report) => ({
-      id: report.id,
-      type: 'Produit' as const,
-      item: report.productName,
-      reason: report.reason,
-      status: report.status,
-      date: report.createdAt.toLocaleDateString('fr-FR'),
-    })));
+  ) {}
+
+  ngOnInit(): void {
+    this.chargerProfil();
+    this.chargerStatistiques();
+    this.chargerRoles();
+    this.chargerCategories();
+    this.chargerUtilisateurs();
+    this.chargerProduits();
+    this.chargerCommandes();
+    this.chargerSignalements();
+    this.chargerNotifications();
   }
 
-  get adminNotifications(): DemoNotification[] {
-    return this.marketplace.notificationsFor('admin');
+  // ---------- Chargements ----------
+
+  private chargerProfil(): void {
+    const user = this.auth.getUser();
+    if (user) {
+      this.appliquerProfil(user);
+    }
+  }
+
+  private appliquerProfil(user: ApiUser): void {
+    this.adminProfile = {
+      prenom: user.prenom,
+      nom: user.nom,
+      telephone: user.telephone,
+      adresse: user.adresse ?? '',
+      role: user.role?.nom ? this.capitaliser(user.role.nom) : 'Administrateur',
+      createdAt: user.created_at ? this.formaterDate(user.created_at) : '',
+    };
+  }
+
+  private chargerStatistiques(): void {
+    this.api.adminStatistiques().subscribe({
+      next: (stats) => {
+        this.stats = stats;
+        this.erreurApi = '';
+      },
+      error: () => {
+        this.erreurApi = 'Impossible de joindre le serveur. Vérifiez que le backend est démarré.';
+      },
+    });
+  }
+
+  private chargerRoles(): void {
+    this.api.roles().subscribe({
+      next: (roles) => {
+        this.roles = roles.map((role) => ({
+          id: role.id,
+          nom: this.capitaliser(role.nom),
+          description: role.description ?? '',
+          userCount: role.users_count ?? 0,
+          builtIn: ROLES_SYSTEME.includes(role.nom.toLocaleLowerCase()),
+        }));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerCategories(): void {
+    this.api.categories().subscribe({
+      next: (categories: ApiCategorie[]) => {
+        this.categories = categories.map((categorie) => ({
+          id: categorie.id,
+          nom: categorie.nom,
+          description: categorie.description ?? '',
+          produits: categorie.produits_count ?? 0,
+        }));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerUtilisateurs(): void {
+    this.api.adminUtilisateurs().subscribe({
+      next: (page) => {
+        this.users = page.data.map((user) => this.mapperUtilisateur(user));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerProduits(): void {
+    this.api.adminProduits().subscribe({
+      next: (page) => {
+        this.products = page.data.map((produit) => this.mapperProduit(produit));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerCommandes(): void {
+    this.api.adminCommandes().subscribe({
+      next: (page) => {
+        this.orders = page.data.map((commande) => this.mapperCommande(commande));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerSignalements(): void {
+    this.api.adminSignalements().subscribe({
+      next: (page) => {
+        this.reports = page.data.map((signalement) => this.mapperSignalement(signalement));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private chargerNotifications(): void {
+    this.api.notifications().subscribe({
+      next: (page) => {
+        this.apiNotifications = page.data;
+      },
+      error: () => undefined,
+    });
+  }
+
+  // ---------- Mappers (API → interface admin) ----------
+
+  private mapperUtilisateur(user: ApiUser): AdminUser {
+    const banni = !!user.banni_jusqu_au && new Date(user.banni_jusqu_au).getTime() > Date.now();
+    return {
+      id: user.id,
+      nom: user.nom,
+      prenom: user.prenom,
+      telephone: user.telephone,
+      adresse: user.adresse ?? '',
+      roleId: user.role?.id ?? null,
+      role: user.role?.nom ? this.capitaliser(user.role.nom) : '—',
+      statut: banni ? 'Banni' : 'Actif',
+      createdAt: user.created_at ? this.formaterDate(user.created_at) : '—',
+    };
+  }
+
+  private mapperProduit(produit: ApiProduit): AdminProduct {
+    return {
+      id: produit.id,
+      nom: produit.nom,
+      categorieId: produit.categorie?.id ?? produit.categorie_id ?? null,
+      categorie: produit.categorie?.nom ?? 'Sans catégorie',
+      description: produit.description ?? '',
+      prix: Number(produit.prix),
+      quantite: produit.quantite,
+      region: produit.region ?? '',
+      imageUrl: produit.image ? `${API_BASE_URL}/storage/${produit.image}` : '',
+    };
+  }
+
+  private mapperStatutCommande(statut: ApiCommandeStatut): AdminOrderStatut {
+    switch (statut) {
+      case 'acceptee':
+        return 'Acceptée';
+      case 'refusee':
+        return 'Refusée';
+      case 'livree':
+        return 'Livrée';
+      default:
+        return 'En attente';
+    }
+  }
+
+  private mapperCommande(commande: ApiCommande): AdminOrder {
+    const lignes = (commande.produits ?? []).map((produit) => ({
+      nom: produit.nom,
+      quantite: produit.pivot?.quantite ?? 1,
+      prixUnitaire: Number(produit.pivot?.prix_unitaire ?? produit.prix),
+    }));
+    const agriculteurs = [
+      ...new Set((commande.produits ?? []).map((p) => p.agriculteur).filter(Boolean).map(
+        (a) => `${a?.prenom ?? ''} ${a?.nom ?? ''}`.trim(),
+      )),
+    ];
+
+    return {
+      id: commande.id,
+      client: commande.client ? `${commande.client.prenom} ${commande.client.nom}`.trim() : '—',
+      agriculteur: agriculteurs.length > 0 ? agriculteurs.join(', ') : '—',
+      produits: lignes.map((ligne) => `${ligne.nom} (×${ligne.quantite})`).join(', ') || '—',
+      montant: Number(commande.total),
+      statut: this.mapperStatutCommande(commande.statut),
+      date: commande.created_at ? this.formaterDate(commande.created_at) : '—',
+      heure: commande.created_at ? this.formaterHeure(commande.created_at) : '',
+      lignes,
+    };
+  }
+
+  private mapperSignalement(signalement: ApiSignalement): AdminReport {
+    return {
+      id: signalement.id,
+      produit: signalement.produit?.nom ?? '—',
+      signaleur: signalement.client ? `${signalement.client.prenom} ${signalement.client.nom}`.trim() : '—',
+      signale: signalement.signale ? `${signalement.signale.prenom} ${signalement.signale.nom}`.trim() : '—',
+      motif: signalement.motif,
+      statut: signalement.statut === 'ouvert' ? 'En attente' : 'Traité',
+      date: signalement.created_at ? this.formaterDate(signalement.created_at) : '—',
+    };
+  }
+
+  // ---------- Notifications ----------
+
+  get adminNotifications(): ApiNotification[] {
+    return this.apiNotifications;
   }
 
   get unreadNotificationCount(): number {
-    return this.adminNotifications.filter((notification) => !notification.read).length;
+    return this.apiNotifications.filter((notification) => !notification.lu).length;
   }
 
   toggleNotifications(): void {
     this.showNotifications = !this.showNotifications;
     this.showAccountMenu = false;
     if (this.showNotifications) {
-      this.marketplace.markNotificationsRead('admin');
+      const nonLues = this.apiNotifications.filter((notification) => !notification.lu);
+      nonLues.forEach((notification) =>
+        this.api.marquerNotificationLue(notification.id).subscribe({
+          next: () => {
+            notification.lu = true;
+          },
+          error: () => undefined,
+        }),
+      );
     }
   }
+
+  // ---------- Utilisateurs ----------
 
   get filteredUsers(): AdminUser[] {
     const query = this.searchTerm.trim().toLocaleLowerCase();
     return this.users.filter((user) => {
       const matchesQuery =
         !query ||
-        `${user.name} ${user.email} ${user.phone}`.toLocaleLowerCase().includes(query);
+        `${user.prenom} ${user.nom} ${user.telephone}`.toLocaleLowerCase().includes(query);
       return matchesQuery && (!this.roleFilter || user.role === this.roleFilter);
     });
   }
@@ -362,131 +465,8 @@ export class AdminComponent {
   get filteredRoles(): AdminRole[] {
     const query = this.roleSearchTerm.trim().toLocaleLowerCase();
     return this.roles.filter((role) =>
-      `${role.name} ${role.description}`.toLocaleLowerCase().includes(query),
+      `${role.nom} ${role.description}`.toLocaleLowerCase().includes(query),
     );
-  }
-
-  get filteredOrders(): AdminOrder[] {
-    const query = this.orderSearchTerm.trim().toLocaleLowerCase();
-    const latestOrderDate = this.orders.reduce((latest, order) => {
-      const currentDate = order.date.split('/').reverse().join('-');
-      const latestDate = latest.split('/').reverse().join('-');
-      return currentDate > latestDate ? order.date : latest;
-    }, '');
-    return this.orders.filter((order) => {
-      const matchesQuery =
-        !query ||
-        `${order.id} ${order.client} ${order.farmer} ${order.products}`
-          .toLocaleLowerCase()
-          .includes(query);
-      return (
-        matchesQuery &&
-        (!this.orderViewFilter ||
-          (this.orderViewFilter === 'Récentes' && order.date === latestOrderDate)) &&
-        (!this.orderStatusFilter || order.status === this.orderStatusFilter) &&
-        (!this.orderDateFilter ||
-          order.date.split('/').reverse().join('-') === this.orderDateFilter) &&
-        (!this.orderPeriodFilter ||
-          order.date.endsWith(this.orderPeriodFilter))
-      );
-    });
-  }
-
-  get visibleOrders(): AdminOrder[] {
-    const start = (this.orderPage - 1) * this.orderPageSize;
-    return this.filteredOrders.slice(start, start + this.orderPageSize);
-  }
-
-  get orderTotalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredOrders.length / this.orderPageSize));
-  }
-
-  get orderPages(): number[] {
-    return Array.from({ length: this.orderTotalPages }, (_, index) => index + 1);
-  }
-
-  get filteredReports(): AdminReport[] {
-    const query = this.reportSearchTerm.trim().toLocaleLowerCase();
-    return this.reports.filter((report) => {
-      const matchesQuery =
-        !query ||
-        `${report.id} ${report.type} ${report.item} ${report.reason}`
-          .toLocaleLowerCase()
-          .includes(query);
-      return (
-        matchesQuery &&
-        (!this.reportStatusFilter || report.status === this.reportStatusFilter) &&
-        (!this.reportTypeFilter || report.type === this.reportTypeFilter)
-      );
-    });
-  }
-
-  get visibleReports(): AdminReport[] {
-    const start = (this.reportPage - 1) * this.reportPageSize;
-    return this.filteredReports.slice(start, start + this.reportPageSize);
-  }
-
-  get reportTotalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredReports.length / this.reportPageSize));
-  }
-
-  get reportPages(): number[] {
-    return Array.from({ length: this.reportTotalPages }, (_, index) => index + 1);
-  }
-
-  get filteredCategories(): AdminCategory[] {
-    const query = this.categorySearchTerm.trim().toLocaleLowerCase();
-    return this.categories.filter((category) =>
-      `${category.name} ${category.description}`.toLocaleLowerCase().includes(query),
-    );
-  }
-
-  get visibleCategories(): AdminCategory[] {
-    const start = (this.categoryPage - 1) * this.categoryPageSize;
-    return this.filteredCategories.slice(start, start + this.categoryPageSize);
-  }
-
-  get categoryTotalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredCategories.length / this.categoryPageSize));
-  }
-
-  get categoryPages(): number[] {
-    return Array.from({ length: this.categoryTotalPages }, (_, index) => index + 1);
-  }
-
-  get filteredProducts(): AdminProduct[] {
-    const query = this.productSearchTerm.trim().toLocaleLowerCase();
-    return this.products.filter((product) => {
-      const matchesQuery =
-        !query ||
-        `${product.name} ${product.category}`.toLocaleLowerCase().includes(query);
-      const matchesStatus =
-        !this.productStatusFilter ||
-        (this.productStatusFilter === 'En stock' && product.stock > 0) ||
-        (this.productStatusFilter === 'Rupture' && product.stock === 0);
-      return (
-        matchesQuery &&
-        matchesStatus &&
-        (!this.productCategoryFilter || product.category === this.productCategoryFilter)
-      );
-    });
-  }
-
-  get productCategories(): string[] {
-    return [...new Set(this.products.map((product) => product.category))];
-  }
-
-  get visibleProducts(): AdminProduct[] {
-    const start = (this.productPage - 1) * this.productPageSize;
-    return this.filteredProducts.slice(start, start + this.productPageSize);
-  }
-
-  get productTotalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredProducts.length / this.productPageSize));
-  }
-
-  get productPages(): number[] {
-    return Array.from({ length: this.productTotalPages }, (_, index) => index + 1);
   }
 
   get totalPages(): number {
@@ -543,29 +523,71 @@ export class AdminComponent {
 
   removeUser(user: AdminUser, event: Event): void {
     event.stopPropagation();
-    this.users = this.users.filter((item) => item !== user);
-    this.currentPage = Math.min(this.currentPage, this.totalPages);
+    if (!confirm(`Supprimer définitivement le compte de ${user.prenom} ${user.nom} ?`)) {
+      return;
+    }
+    this.api.adminSupprimerUtilisateur(user.id).subscribe({
+      next: () => {
+        this.users = this.users.filter((item) => item.id !== user.id);
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
+        this.chargerStatistiques();
+      },
+      error: () => {
+        this.addUserError = 'La suppression a échoué côté serveur.';
+        setTimeout(() => (this.addUserError = ''), 4000);
+      },
+    });
   }
 
   addUser(event: Event): void {
     event.preventDefault();
-    if (!this.newUser.name.trim() || !this.newUser.email.trim()) {
-      this.addUserError = 'Le nom et une adresse email valide sont obligatoires.';
+    const prenom = this.newUser.prenom.trim();
+    const nom = this.newUser.nom.trim();
+    const telephone = this.newUser.telephone.trim();
+    const password = String(this.newUser.password ?? '');
+    const confirmation = String(this.newUser.passwordConfirmation ?? '');
+    if (!prenom || !nom || !telephone || password.length < 6 || !this.newUser.roleId) {
+      this.addUserError =
+        'Le prénom, le nom, le téléphone, un rôle et un mot de passe de 6 caractères minimum sont obligatoires.';
+      return;
+    }
+    if (password !== confirmation) {
+      this.addUserError = 'La confirmation du mot de passe est différente.';
       return;
     }
 
-    const duplicateEmail = this.users.some(
-      (user) => user.email.toLocaleLowerCase() === this.newUser.email.trim().toLocaleLowerCase(),
-    );
-    if (duplicateEmail) {
-      this.addUserError = 'Un utilisateur avec cette adresse email existe déjà.';
+    const doublon = this.users.some((user) => user.telephone === telephone);
+    if (doublon) {
+      this.addUserError = 'Un utilisateur avec ce numéro de téléphone existe déjà.';
       return;
     }
 
-    this.users = [{ ...this.newUser, status: 'Actif' }, ...this.users];
-    this.currentPage = 1;
-    this.closeAddUser();
+    this.api
+      .adminCreerUtilisateur({
+        prenom,
+        nom,
+        telephone,
+        adresse: this.newUser.adresse.trim(),
+        role_id: this.newUser.roleId,
+        password,
+      })
+      .subscribe({
+        next: (user) => {
+          this.users = [this.mapperUtilisateur(user), ...this.users];
+          this.currentPage = 1;
+          this.closeAddUser();
+          this.chargerStatistiques();
+        },
+        error: (error: unknown) => {
+          this.addUserError = this.messageErreur(
+            error,
+            'La création du compte a échoué côté serveur.',
+          );
+        },
+      });
   }
+
+  // ---------- Rôles ----------
 
   startNewRole(): void {
     this.roleDraft = this.emptyRole();
@@ -574,7 +596,7 @@ export class AdminComponent {
   }
 
   editRole(role: AdminRole): void {
-    this.roleDraft = { ...role, permissions: [...role.permissions] };
+    this.roleDraft = { ...role };
     this.roleError = '';
     this.roleView = 'form';
   }
@@ -584,78 +606,245 @@ export class AdminComponent {
     this.roleError = '';
   }
 
-  togglePermission(permission: string, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-
-    const permissions = new Set(this.roleDraft.permissions);
-    if (input.checked) {
-      permissions.add(permission);
-    } else {
-      permissions.delete(permission);
-    }
-    this.roleDraft.permissions = [...permissions];
-  }
-
   saveRole(event: Event): void {
     event.preventDefault();
-    const name = this.roleDraft.name.trim();
+    const nom = this.roleDraft.nom.trim();
     const description = this.roleDraft.description.trim();
-    if (!name || !description) {
+    if (!nom || !description) {
       this.roleError = 'Le nom et la description du rôle sont obligatoires.';
       return;
     }
 
-    const duplicate = this.roles.some(
+    const doublon = this.roles.some(
       (role) =>
         role.id !== this.roleDraft.id &&
-        role.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+        role.nom.toLocaleLowerCase() === nom.toLocaleLowerCase(),
     );
-    if (duplicate) {
+    if (doublon) {
       this.roleError = 'Un rôle portant ce nom existe déjà.';
       return;
     }
 
-    if (this.roleDraft.id) {
-      this.roles = this.roles.map((role) =>
-        role.id === this.roleDraft.id
-          ? { ...this.roleDraft, name, description }
-          : role,
-      );
-    } else {
-      this.roles = [
-        ...this.roles,
-        { ...this.roleDraft, id: Math.max(0, ...this.roles.map((role) => role.id)) + 1, name, description },
-      ];
-    }
-    this.cancelRoleEdit();
+    const payload = { nom, description };
+    const demande = this.roleDraft.id
+      ? this.api.adminModifierRole(this.roleDraft.id, payload)
+      : this.api.adminCreerRole(payload);
+
+    demande.subscribe({
+      next: (role) => {
+        const mappe: AdminRole = {
+          id: role.id,
+          nom: this.capitaliser(role.nom),
+          description: role.description ?? '',
+          userCount: role.users_count ?? this.roleDraft.userCount,
+          builtIn: ROLES_SYSTEME.includes(role.nom.toLocaleLowerCase()),
+        };
+        if (this.roleDraft.id) {
+          this.roles = this.roles.map((item) => (item.id === mappe.id ? mappe : item));
+        } else {
+          this.roles = [...this.roles, mappe];
+        }
+        this.cancelRoleEdit();
+      },
+      error: (error: unknown) => {
+        this.roleError = this.messageErreur(error, "L'enregistrement du rôle a échoué côté serveur.");
+      },
+    });
   }
 
   removeRole(role: AdminRole, event: Event): void {
     event.stopPropagation();
     if (role.builtIn) {
-      this.roleError = 'Les rôles par défaut ne peuvent pas être supprimés.';
+      this.roleError = 'Les rôles système ne peuvent pas être supprimés.';
       return;
     }
-    this.roles = this.roles.filter((item) => item.id !== role.id);
-    this.roleError = '';
+    this.api.adminSupprimerRole(role.id).subscribe({
+      next: () => {
+        this.roles = this.roles.filter((item) => item.id !== role.id);
+        this.roleError = '';
+      },
+      error: (error: unknown) => {
+        this.roleError = this.messageErreur(error, 'La suppression du rôle a échoué côté serveur.');
+      },
+    });
+  }
+
+  // ---------- Produits ----------
+
+  get filteredProducts(): AdminProduct[] {
+    const query = this.productSearchTerm.trim().toLocaleLowerCase();
+    return this.products.filter((product) => {
+      const matchesQuery =
+        !query || `${product.nom} ${product.categorie}`.toLocaleLowerCase().includes(query);
+      const matchesStatus =
+        !this.productStatusFilter ||
+        (this.productStatusFilter === 'En stock' && product.quantite > 0) ||
+        (this.productStatusFilter === 'Rupture' && product.quantite === 0);
+      return (
+        matchesQuery &&
+        matchesStatus &&
+        (!this.productCategoryFilter || product.categorie === this.productCategoryFilter)
+      );
+    });
+  }
+
+  get productCategories(): string[] {
+    return [...new Set(this.products.map((product) => product.categorie))];
+  }
+
+  get visibleProducts(): AdminProduct[] {
+    const start = (this.productPage - 1) * this.productPageSize;
+    return this.filteredProducts.slice(start, start + this.productPageSize);
+  }
+
+  get productTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredProducts.length / this.productPageSize));
+  }
+
+  get productPages(): number[] {
+    return Array.from({ length: this.productTotalPages }, (_, index) => index + 1);
   }
 
   openProduct(product: AdminProduct): void {
     this.selectedProduct = product;
   }
 
-  openOrder(order: AdminOrder): void {
-    this.selectedOrder = order;
+  setProductPage(page: number): void {
+    if (page >= 1 && page <= this.productTotalPages) {
+      this.productPage = page;
+    }
   }
 
-  orderProductImage(productName: string): string | null {
-    const firstWord = productName.trim().split(/\s+/)[0]?.toLocaleLowerCase();
-    return this.products.find(
-      (product) => product.name.split(/\s+/)[0]?.toLocaleLowerCase() === firstWord,
-    )?.imageUrl ?? null;
+  resetProductPage(): void {
+    this.productPage = 1;
+  }
+
+  openProductForm(product?: AdminProduct): void {
+    this.productError = '';
+    this.editingProductId = product?.id ?? null;
+    this.productDraft = product ? { ...product } : this.emptyProduct();
+    this.productImageFile = null;
+    this.showProductForm = true;
+  }
+
+  closeProductForm(): void {
+    this.showProductForm = false;
+    this.productError = '';
+    this.editingProductId = null;
+    this.productDraft = this.emptyProduct();
+    this.productImageFile = null;
+  }
+
+  onProductImageSelected(event: Event): void {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.files?.[0]) {
+      this.productImageFile = input.files[0];
+    }
+  }
+
+  saveProduct(event: Event): void {
+    event.preventDefault();
+    const nom = this.productDraft.nom.trim();
+    if (!nom || !this.productDraft.categorieId || this.productDraft.prix <= 0) {
+      this.productError = 'Saisissez un nom, une catégorie et un prix supérieur à zéro.';
+      return;
+    }
+
+    const payload: ApiProduitPayload = {
+      nom,
+      categorie_id: this.productDraft.categorieId,
+      description: this.productDraft.description,
+      prix: this.productDraft.prix,
+      quantite: Math.max(0, this.productDraft.quantite),
+      region: this.productDraft.region,
+      type_vente: 'les_deux',
+      statut: 'mure',
+      image: this.productImageFile,
+    };
+
+    const demande = this.editingProductId
+      ? this.api.adminModifierProduit(this.editingProductId, payload)
+      : this.api.adminCreerProduit(payload);
+
+    demande.subscribe({
+      next: (produit) => {
+        const mappe = this.mapperProduit(produit);
+        if (this.editingProductId) {
+          this.products = this.products.map((item) => (item.id === mappe.id ? mappe : item));
+          if (this.selectedProduct?.id === mappe.id) {
+            this.selectedProduct = mappe;
+          }
+        } else {
+          this.products = [mappe, ...this.products];
+          this.productPage = 1;
+        }
+        this.closeProductForm();
+        this.chargerStatistiques();
+      },
+      error: (error: unknown) => {
+        this.productError = this.messageErreur(error, "L'enregistrement du produit a échoué côté serveur.");
+      },
+    });
+  }
+
+  removeProduct(product: AdminProduct, event: Event): void {
+    event.stopPropagation();
+    if (!confirm(`Supprimer le produit « ${product.nom} » ?`)) {
+      return;
+    }
+    this.api.adminSupprimerProduit(product.id).subscribe({
+      next: () => {
+        this.products = this.products.filter((item) => item.id !== product.id);
+        if (this.selectedProduct?.id === product.id) {
+          this.selectedProduct = null;
+        }
+        this.productPage = Math.min(this.productPage, this.productTotalPages);
+        this.chargerStatistiques();
+      },
+      error: () => {
+        this.productError = 'La suppression du produit a échoué côté serveur.';
+        setTimeout(() => (this.productError = ''), 4000);
+      },
+    });
+  }
+
+  // ---------- Commandes ----------
+
+  get filteredOrders(): AdminOrder[] {
+    const query = this.orderSearchTerm.trim().toLocaleLowerCase();
+    return this.orders.filter((order) => {
+      const matchesQuery =
+        !query ||
+        `${order.id} ${order.client} ${order.agriculteur} ${order.produits}`
+          .toLocaleLowerCase()
+          .includes(query);
+      return (
+        matchesQuery &&
+        (!this.orderViewFilter ||
+          (this.orderViewFilter === 'Récentes' &&
+            order.date ===
+              this.orders.reduce((recente, item) => (item.date > recente ? item.date : recente), ''))) &&
+        (!this.orderStatusFilter || order.statut === this.orderStatusFilter) &&
+        (!this.orderDateFilter || order.date === this.formaterDate(this.orderDateFilter))
+      );
+    });
+  }
+
+  get visibleOrders(): AdminOrder[] {
+    const start = (this.orderPage - 1) * this.orderPageSize;
+    return this.filteredOrders.slice(start, start + this.orderPageSize);
+  }
+
+  get orderTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredOrders.length / this.orderPageSize));
+  }
+
+  get orderPages(): number[] {
+    return Array.from({ length: this.orderTotalPages }, (_, index) => index + 1);
+  }
+
+  openOrder(order: AdminOrder): void {
+    this.selectedOrder = order;
   }
 
   setOrderPage(page: number): void {
@@ -664,55 +853,114 @@ export class AdminComponent {
     }
   }
 
+  orderProductImage(productName: string): string | null {
+    const premierMot = productName.trim().split(/\s+/)[0]?.toLocaleLowerCase();
+    return (
+      this.products.find(
+        (product) => product.nom.split(/\s+/)[0]?.toLocaleLowerCase() === premierMot,
+      )?.imageUrl ?? null
+    );
+  }
+
   exportOrders(): void {
     this.downloadCsv(
       'commandes.csv',
       ['Référence', 'Client', 'Agriculteur', 'Produits', 'Montant CFA', 'Statut', 'Date'],
       this.filteredOrders.map((order) => [
-        order.id,
+        `#${order.id}`,
         order.client,
-        order.farmer,
-        order.products,
-        order.amount,
-        order.status,
+        order.agriculteur,
+        order.produits,
+        order.montant,
+        order.statut,
         order.date,
       ]),
     );
   }
 
-  exportStatistics(): void {
-    this.downloadCsv(
-      'statistiques-agro-business.csv',
-      ['Indicateur', 'Valeur'],
-      [
-        ['Ventes totales CFA', 5320000],
-        ['Commandes', this.orders.length],
-        ['Utilisateurs actifs', this.users.length],
-        ['Panier moyen CFA', 6245],
-        ['Produits', this.products.length],
-      ],
-    );
+  // ---------- Signalements ----------
+
+  get filteredReports(): AdminReport[] {
+    const query = this.reportSearchTerm.trim().toLocaleLowerCase();
+    return this.reports.filter((report) => {
+      const matchesQuery =
+        !query ||
+        `${report.id} ${report.produit} ${report.signaleur} ${report.motif}`
+          .toLocaleLowerCase()
+          .includes(query);
+      return (
+        matchesQuery &&
+        (!this.reportStatusFilter || report.statut === this.reportStatusFilter)
+      );
+    });
+  }
+
+  get visibleReports(): AdminReport[] {
+    const start = (this.reportPage - 1) * this.reportPageSize;
+    return this.filteredReports.slice(start, start + this.reportPageSize);
+  }
+
+  get reportTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredReports.length / this.reportPageSize));
+  }
+
+  get reportPages(): number[] {
+    return Array.from({ length: this.reportTotalPages }, (_, index) => index + 1);
   }
 
   markReportHandled(report: AdminReport): void {
-    this.marketplace.updateProductReportStatus(report.id, 'Traité');
-    this.reports = this.reports.map((item) =>
-      item.id === report.id ? { ...item, status: 'Traité' } : item,
-    );
-    this.reportPage = Math.min(this.reportPage, this.reportTotalPages);
+    if (report.statut === 'Traité') {
+      return;
+    }
+    this.api.adminTraiterSignalement(report.id, 'traite').subscribe({
+      next: () => {
+        this.reports = this.reports.map((item) =>
+          item.id === report.id ? { ...item, statut: 'Traité' } : item,
+        );
+        this.chargerStatistiques();
+      },
+      error: () => undefined,
+    });
   }
 
   removeReport(report: AdminReport, event: Event): void {
     event.stopPropagation();
-    this.marketplace.removeProductReport(report.id);
-    this.reports = this.reports.filter((item) => item.id !== report.id);
-    this.reportPage = Math.min(this.reportPage, this.reportTotalPages);
+    this.api.adminSupprimerSignalement(report.id).subscribe({
+      next: () => {
+        this.reports = this.reports.filter((item) => item.id !== report.id);
+        this.reportPage = Math.min(this.reportPage, this.reportTotalPages);
+        this.chargerStatistiques();
+      },
+      error: () => undefined,
+    });
   }
 
   setReportPage(page: number): void {
     if (page >= 1 && page <= this.reportTotalPages) {
       this.reportPage = page;
     }
+  }
+
+  // ---------- Catégories ----------
+
+  get filteredCategories(): AdminCategory[] {
+    const query = this.categorySearchTerm.trim().toLocaleLowerCase();
+    return this.categories.filter((category) =>
+      `${category.nom} ${category.description}`.toLocaleLowerCase().includes(query),
+    );
+  }
+
+  get visibleCategories(): AdminCategory[] {
+    const start = (this.categoryPage - 1) * this.categoryPageSize;
+    return this.filteredCategories.slice(start, start + this.categoryPageSize);
+  }
+
+  get categoryTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredCategories.length / this.categoryPageSize));
+  }
+
+  get categoryPages(): number[] {
+    return Array.from({ length: this.categoryTotalPages }, (_, index) => index + 1);
   }
 
   openCategoryForm(category?: AdminCategory): void {
@@ -731,36 +979,63 @@ export class AdminComponent {
 
   saveCategory(event: Event): void {
     event.preventDefault();
-    const name = this.categoryDraft.name.trim();
-    if (!name || !this.categoryDraft.description.trim()) {
+    const nom = this.categoryDraft.nom.trim();
+    if (!nom || !this.categoryDraft.description.trim()) {
       this.categoryError = 'Le nom et la description sont obligatoires.';
       return;
     }
 
     if (this.categories.some((item) =>
-      item.id !== this.editingCategoryId && item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      item.id !== this.editingCategoryId && item.nom.toLocaleLowerCase() === nom.toLocaleLowerCase(),
     )) {
       this.categoryError = 'Cette catégorie existe déjà.';
       return;
     }
 
-    if (this.editingCategoryId !== null) {
-      this.categories = this.categories.map((item) =>
-        item.id === this.editingCategoryId ? { ...this.categoryDraft, name } : item,
-      );
-    } else {
-      this.categories = [
-        ...this.categories,
-        { ...this.categoryDraft, id: Math.max(0, ...this.categories.map((item) => item.id)) + 1, name },
-      ];
-    }
-    this.closeCategoryForm();
+    const payload = { nom, description: this.categoryDraft.description.trim() };
+    const demande = this.editingCategoryId
+      ? this.api.adminModifierCategorie(this.editingCategoryId, payload)
+      : this.api.adminCreerCategorie(payload);
+
+    demande.subscribe({
+      next: (categorie) => {
+        const mappe: AdminCategory = {
+          id: categorie.id,
+          nom: categorie.nom,
+          description: categorie.description ?? '',
+          produits: categorie.produits_count ?? this.categoryDraft.produits,
+        };
+        if (this.editingCategoryId) {
+          this.categories = this.categories.map((item) =>
+            item.id === mappe.id ? mappe : item,
+          );
+        } else {
+          this.categories = [...this.categories, mappe];
+        }
+        this.closeCategoryForm();
+        this.chargerProduits();
+      },
+      error: (error: unknown) => {
+        this.categoryError = this.messageErreur(error, "L'enregistrement de la catégorie a échoué côté serveur.");
+      },
+    });
   }
 
   removeCategory(category: AdminCategory, event: Event): void {
     event.stopPropagation();
-    this.categories = this.categories.filter((item) => item.id !== category.id);
-    this.categoryPage = Math.min(this.categoryPage, this.categoryTotalPages);
+    if (!confirm(`Supprimer la catégorie « ${category.nom} » ?`)) {
+      return;
+    }
+    this.api.adminSupprimerCategorie(category.id).subscribe({
+      next: () => {
+        this.categories = this.categories.filter((item) => item.id !== category.id);
+        this.categoryPage = Math.min(this.categoryPage, this.categoryTotalPages);
+      },
+      error: (error: unknown) => {
+        this.categoryError = this.messageErreur(error, 'La suppression de la catégorie a échoué côté serveur.');
+        setTimeout(() => (this.categoryError = ''), 4000);
+      },
+    });
   }
 
   setCategoryPage(page: number): void {
@@ -769,14 +1044,82 @@ export class AdminComponent {
     }
   }
 
+  // ---------- Statistiques ----------
+
+  /** Répartition des utilisateurs (pourcentages du donut du tableau de bord). */
+  get repartitionUtilisateurs(): { agriculteurs: number; clients: number; autres: number } {
+    if (!this.stats || this.stats.total_utilisateurs === 0) {
+      return { agriculteurs: 0, clients: 0, autres: 0 };
+    }
+    const total = this.stats.total_utilisateurs;
+    const agriculteurs = Math.round((this.stats.total_agriculteurs / total) * 100);
+    const clients = Math.round((this.stats.total_clients / total) * 100);
+    return { agriculteurs, clients, autres: Math.max(0, 100 - agriculteurs - clients) };
+  }
+
+  exportStatistics(): void {
+    const stats = this.stats;
+    this.downloadCsv(
+      'statistiques-agro-business.csv',
+      ['Indicateur', 'Valeur'],
+      stats
+        ? [
+            ['Utilisateurs', stats.total_utilisateurs],
+            ['Agriculteurs', stats.total_agriculteurs],
+            ['Clients', stats.total_clients],
+            ['Produits', stats.total_produits],
+            ['Commandes', stats.total_commandes],
+            ['Revenu total CFA', stats.revenu_total],
+            ['Panier moyen CFA', this.panierMoyen],
+            ['Signalements en attente', stats.signalements_en_attente],
+          ]
+        : [['Indisponible', '']],
+    );
+  }
+
+  /** Panier moyen : revenu total divisé par le nombre de commandes. */
+  get panierMoyen(): number {
+    if (!this.stats || this.stats.total_commandes === 0) {
+      return 0;
+    }
+    return Math.round(this.stats.revenu_total / this.stats.total_commandes);
+  }
+
+  // ---------- Paramètres (locaux : aucune table settings côté backend) ----------
+
   saveSettings(): void {
     this.settingsSaved = true;
   }
 
+  // ---------- Profil ----------
+
   openProfileForm(): void {
     this.profileDraft = { ...this.adminProfile };
     this.profileMessage = '';
+    this.profileError = '';
     this.showProfileForm = true;
+  }
+
+  saveProfile(event: Event): void {
+    event.preventDefault();
+    const prenom = this.profileDraft.prenom.trim();
+    const nom = this.profileDraft.nom.trim();
+    if (!prenom || !nom) {
+      this.profileMessage = 'Le prénom et le nom sont obligatoires.';
+      return;
+    }
+
+    this.api.updateMe({ nom, prenom, adresse: this.profileDraft.adresse.trim() }).subscribe({
+      next: (user) => {
+        this.auth.setSession(user, this.auth.getToken());
+        this.appliquerProfil(user);
+        this.showProfileForm = false;
+        this.profileMessage = 'Votre profil a été mis à jour.';
+      },
+      error: (error: unknown) => {
+        this.profileError = this.messageErreur(error, 'La mise à jour du profil a échoué côté serveur.');
+      },
+    });
   }
 
   /** Déconnexion : révoque le token Sanctum, vide la session, retour à l'accueil. */
@@ -786,117 +1129,83 @@ export class AdminComponent {
     void this.router.navigate(['/']);
   }
 
-  saveProfile(event: Event): void {
-    event.preventDefault();
-    if (!this.profileDraft.fullName.trim() || !this.profileDraft.email.trim()) {
-      this.profileMessage = 'Le nom et l’email sont obligatoires.';
-      return;
-    }
-    this.adminProfile = { ...this.profileDraft, fullName: this.profileDraft.fullName.trim() };
-    this.showProfileForm = false;
-    this.profileMessage = 'Votre profil a été mis à jour.';
-  }
-
-  savePassword(event: Event): void {
-    event.preventDefault();
-    if (!this.passwordDraft.current || this.passwordDraft.next.length < 8) {
-      this.passwordMessage = 'Saisissez le mot de passe actuel et un nouveau mot de passe de 8 caractères minimum.';
-      return;
-    }
-    if (this.passwordDraft.next !== this.passwordDraft.confirm) {
-      this.passwordMessage = 'La confirmation du nouveau mot de passe est différente.';
-      return;
-    }
-    this.passwordMessage = 'Mot de passe modifié pour cette démonstration.';
-    this.passwordDraft = { current: '', next: '', confirm: '' };
-    this.showPasswordForm = false;
-  }
-
-  setProductPage(page: number): void {
-    if (page >= 1 && page <= this.productTotalPages) {
-      this.productPage = page;
-    }
-  }
-
-  resetProductPage(): void {
-    this.productPage = 1;
-  }
-
-  openProductForm(product?: AdminProduct): void {
-    this.productError = '';
-    this.editingProductId = product?.id ?? null;
-    this.productDraft = product ? { ...product } : this.emptyProduct();
-    this.showProductForm = true;
-  }
-
-  closeProductForm(): void {
-    this.showProductForm = false;
-    this.productError = '';
-    this.editingProductId = null;
-    this.productDraft = this.emptyProduct();
-  }
-
-  saveProduct(event: Event): void {
-    event.preventDefault();
-    const name = this.productDraft.name.trim();
-    if (!name || !this.productDraft.category || this.productDraft.price <= 0) {
-      this.productError = 'Saisissez un nom, une catégorie et un prix supérieur à zéro.';
-      return;
-    }
-
-    if (this.editingProductId !== null) {
-      this.products = this.products.map((product) =>
-        product.id === this.editingProductId
-          ? { ...this.productDraft, name, stock: Math.max(0, this.productDraft.stock) }
-          : product,
-      );
-      if (this.selectedProduct?.id === this.editingProductId) {
-        this.selectedProduct = this.products.find(
-          (product) => product.id === this.editingProductId,
-        ) ?? null;
-      }
-    } else {
-      this.products = [
-        { ...this.productDraft, id: Math.max(0, ...this.products.map((product) => product.id)) + 1, name },
-        ...this.products,
-      ];
-      this.productPage = 1;
-    }
-    this.closeProductForm();
-  }
-
-  removeProduct(product: AdminProduct, event: Event): void {
-    event.stopPropagation();
-    this.products = this.products.filter((item) => item.id !== product.id);
-    if (this.selectedProduct?.id === product.id) {
-      this.selectedProduct = null;
-    }
-    this.productPage = Math.min(this.productPage, this.productTotalPages);
-  }
+  // ---------- Outils privés ----------
 
   private emptyRole(): AdminRole {
-    return {
-      id: 0,
-      name: '',
-      description: '',
-      userCount: 0,
-      permissions: [...this.availablePermissions],
-    };
+    return { id: 0, nom: '', description: '', userCount: 0, builtIn: false };
   }
 
   private emptyProduct(): AdminProduct {
     return {
       id: 0,
-      name: '',
-      category: 'Fruits',
-      price: 0,
-      stock: 0,
-      image: '🌱',
+      nom: '',
+      categorieId: this.categories[0]?.id ?? null,
+      categorie: this.categories[0]?.nom ?? '',
+      description: '',
+      prix: 0,
+      quantite: 0,
+      region: '',
+      imageUrl: '',
     };
   }
 
   private emptyCategory(): AdminCategory {
-    return { id: 0, imageUrl: this.categoryImageOptions[0].imageUrl, name: '', description: '', products: 0 };
+    return { id: 0, nom: '', description: '', produits: 0 };
+  }
+
+  private emptyUser(): AdminUser & { password?: string; passwordConfirmation?: string } {
+    return {
+      id: 0,
+      nom: '',
+      prenom: '',
+      telephone: '',
+      adresse: '',
+      roleId: null,
+      role: 'Client',
+      statut: 'Actif',
+      createdAt: '',
+      password: '',
+      passwordConfirmation: '',
+    };
+  }
+
+  /** Extrait un message d'erreur lisible d'une réponse Laravel (validation 422, 403…). */
+  private messageErreur(error: unknown, defaut: string): string {
+    if (typeof error === 'object' && error !== null) {
+      const erreurHttp = error as {
+        status?: number;
+        error?: { message?: string; errors?: Record<string, string[]> };
+      };
+      if (erreurHttp.error) {
+        if (erreurHttp.error.errors) {
+          const premierChamp = Object.values(erreurHttp.error.errors)[0];
+          if (premierChamp?.[0]) {
+            return premierChamp[0];
+          }
+        }
+        if (erreurHttp.error.message) {
+          return erreurHttp.error.message;
+        }
+      }
+      if (erreurHttp.status === 403) {
+        return 'Action refusée par le serveur.';
+      }
+    }
+    return defaut;
+  }
+
+  private capitaliser(texte: string): string {
+    return texte ? texte.charAt(0).toLocaleUpperCase() + texte.slice(1) : '';
+  }
+
+  private formaterDate(date: string | Date): string {
+    return new Intl.DateTimeFormat('fr-FR').format(new Date(date));
+  }
+
+  private formaterHeure(date: string | Date): string {
+    return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(
+      new Date(date),
+    );
   }
 
   private downloadCsv(filename: string, headers: (string | number)[], rows: (string | number)[][]): void {
@@ -910,21 +1219,5 @@ export class AdminComponent {
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
-  }
-
-  private emptyUser(): AdminUser {
-    return {
-      name: '',
-      email: '',
-      phone: '',
-      role: 'Client',
-      status: 'Actif',
-      address: '',
-      joinedAt: new Intl.DateTimeFormat('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date()),
-    };
   }
 }

@@ -25,11 +25,17 @@ class ProduitController extends Controller
             $query->where('prix', '<=', $request->prix_max);
         }
         if ($request->search) {
-            $query->where('nom', 'like', '%' . $request->search . '%');
+            $query->where('nom', 'like', '%'.$request->search.'%');
         }
 
         if ($request->statut) {
             $query->where('statut', $request->statut);
+        }
+
+        // ?promotions=1 — uniquement les produits dont le prix a été baissé
+        if ($request->boolean('promotions')) {
+            $query->whereNotNull('prix_original')
+                ->whereColumn('prix', '<', 'prix_original');
         }
 
         return response()->json($query->paginate(12));
@@ -39,26 +45,27 @@ class ProduitController extends Controller
     {
         $data = $request->validate([
             'categorie_id' => 'required|exists:categories,id',
-            'nom'          => 'required|string|max:150',
-            'description'  => 'nullable|string',
-            'prix'         => 'required|numeric|min:0',
-            'quantite'     => 'required|integer|min:1',
-            'image'        => 'nullable|image|mimes:jpeg,png,webp|max:5120',
-            'region'       => 'nullable|string',
-            'type_vente'   => 'nullable|in:gros,detail,les_deux',
-            'statut'       => 'nullable|in:mure,pas mure',
+            'nom' => 'required|string|max:150',
+            'description' => 'nullable|string',
+            'prix' => 'required|numeric|min:0',
+            'quantite' => 'required|integer|min:1',
+            'image' => 'nullable|image|mimes:jpeg,png,webp|max:5120',
+            'region' => 'nullable|string',
+            'type_vente' => 'nullable|in:gros,detail,les_deux',
+            'statut' => 'nullable|in:mure,pas mure',
         ]);
 
         $data['user_id'] = $request->user()->id;
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('produits', 'public');
-            if (!$imagePath) {
+            if (! $imagePath) {
                 return response()->json(['message' => 'Le serveur n’a pas pu enregistrer la photo.'], 500);
             }
             $data['image'] = $imagePath;
         }
 
         $produit = Produit::create($data);
+
         return response()->json($produit->load('categorie'), 201);
     }
 
@@ -73,23 +80,26 @@ class ProduitController extends Controller
 
         $data = $request->validate([
             'categorie_id' => 'sometimes|exists:categories,id',
-            'nom'          => 'sometimes|string|max:150',
-            'description'  => 'nullable|string',
-            'prix'         => 'sometimes|numeric|min:0',
-            'quantite'     => 'sometimes|integer|min:0',
-            'image'        => 'sometimes|nullable|image|mimes:jpeg,png,webp|max:5120',
-            'region'       => 'nullable|string',
-            'type_vente'   => 'nullable|in:gros,detail,les_deux',
-            'statut'       => 'nullable|in:mure,pas mure',
+            'nom' => 'sometimes|string|max:150',
+            'description' => 'nullable|string',
+            'prix' => 'sometimes|numeric|min:0',
+            'quantite' => 'sometimes|integer|min:0',
+            'image' => 'sometimes|nullable|image|mimes:jpeg,png,webp|max:5120',
+            'region' => 'nullable|string',
+            'type_vente' => 'nullable|in:gros,detail,les_deux',
+            'statut' => 'nullable|in:mure,pas mure',
             'supprimer_image' => 'sometimes|boolean',
         ]);
 
         $supprimerImage = (bool) ($data['supprimer_image'] ?? false);
         unset($data['supprimer_image']);
+        // Le prix passe par changerPrix() : une baisse crée une promotion.
+        $nouveauPrix = isset($data['prix']) ? (float) $data['prix'] : null;
+        unset($data['prix']);
         $ancienneImage = $produit->image;
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('produits', 'public');
-            if (!$imagePath) {
+            if (! $imagePath) {
                 return response()->json(['message' => 'Le serveur n’a pas pu enregistrer la photo.'], 500);
             }
             $data['image'] = $imagePath;
@@ -98,6 +108,9 @@ class ProduitController extends Controller
         }
 
         $produit->update($data);
+        if ($nouveauPrix !== null) {
+            $produit->changerPrix($nouveauPrix);
+        }
         if (($request->hasFile('image') || $supprimerImage) && $ancienneImage) {
             Storage::disk('public')->delete($ancienneImage);
         }
@@ -112,7 +125,8 @@ class ProduitController extends Controller
             Storage::disk('public')->delete($produit->image);
         }
         $produit->delete();
-        return response()->json(['message' => 'Produit supprimé'],204);
+
+        return response()->json(['message' => 'Produit supprimé'], 204);
     }
 
     // Mes produits (agriculteur)

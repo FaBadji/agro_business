@@ -24,11 +24,15 @@ export function imageUrl(produit: Pick<ApiProduit, 'image'>): string {
  */
 export function produitApiVersClient(produit: ApiProduit): MarketplaceProduct {
   const agriculteur = produit.agriculteur;
+  const enPromotion = produit.en_promotion === true && produit.prix_original != null;
+
   return {
     id: produit.id,
     name: produit.nom,
     category: produit.categorie?.nom ?? 'Autres',
-    price: Number(produit.prix),
+    // En promotion : le prix affiché barré est le prix d'origine, le prix courant est la promo.
+    price: enPromotion ? Number(produit.prix_original) : Number(produit.prix),
+    promotionPrice: enPromotion ? Number(produit.prix) : undefined,
     unit: 'kg',
     image: imageUrl(produit),
     producer: agriculteur

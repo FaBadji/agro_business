@@ -11,18 +11,22 @@
       </label>
     </div>
     <section class="mt-[28px] grid grid-cols-1 gap-[18px] md:grid-cols-2 xl:grid-cols-3">
-      @for (producer of producers; track producer.name) {
-        <article class="rounded-[14px] border border-[#E9E8E1] bg-white p-[20px] shadow-[0_3px_12px_rgba(27,45,24,.04)]">
-          <div class="flex items-center gap-[14px]">
-            <img [src]="producer.image" [alt]="producer.name" class="size-[64px] rounded-[10px] object-cover" />
-            <div><h2 class="text-[18px] font-bold text-[#20231F]">{{ producer.name }}</h2><p class="mt-[5px] text-[13px] text-[#68716A]">{{ producer.location }}</p></div>
-          </div>
-          <p class="mt-[17px] min-h-[42px] text-[14px] leading-[1.5] text-[#555E57]">{{ producer.description }}</p>
-          <p class="mt-[12px] text-[12px] font-semibold text-[#187A08]">{{ producer.productCount }} produits proposés</p>
-          <a [routerLink]="['/client/produits']" [queryParams]="{ producer: producer.name }" class="mt-[18px] flex h-[42px] items-center justify-center rounded-[7px] border border-[#B8D4A7] text-[13px] font-semibold text-[#187A08] hover:bg-[#F4F8EF]">Voir ses produits</a>
-        </article>
+      @if (loading) { <p class="col-span-full rounded-[10px] bg-white p-[24px] text-center text-[14px] text-[#68716A]">Chargement des producteurs…</p> }
+      @else {
+        @if (loadError) { <p class="col-span-full rounded-[10px] bg-white p-[24px] text-center text-[14px] text-[#A33D32]">{{ loadError }}</p> }
+        @for (producer of filteredProducers; track producer.name) {
+          <article class="rounded-[14px] border border-[#E9E8E1] bg-white p-[20px] shadow-[0_3px_12px_rgba(27,45,24,.04)]">
+            <div class="flex items-center gap-[14px]">
+              <img [src]="producer.image" [alt]="producer.name" class="size-[64px] rounded-[10px] object-cover" />
+              <div><h2 class="text-[18px] font-bold text-[#20231F]">{{ producer.name }}</h2><p class="mt-[5px] text-[13px] text-[#68716A]">{{ producer.location }}</p></div>
+            </div>
+            <p class="mt-[17px] min-h-[42px] text-[14px] leading-[1.5] text-[#555E57]">{{ producer.description }}</p>
+            <p class="mt-[12px] text-[12px] font-semibold text-[#187A08]">{{ producer.productCount }} produit{{ producer.productCount > 1 ? 's' : '' }} proposé{{ producer.productCount > 1 ? 's' : '' }}</p>
+            <a [routerLink]="['/client/produits']" [queryParams]="{ producer: producer.name }" class="mt-[18px] flex h-[42px] items-center justify-center rounded-[7px] border border-[#B8D4A7] text-[13px] font-semibold text-[#187A08] hover:bg-[#F4F8EF]">Voir ses produits</a>
+          </article>
+        }
+        @if (!loadError && filteredProducers.length === 0) { <p class="col-span-full rounded-[10px] bg-white p-[24px] text-center text-[14px] text-[#68716A]">Aucun producteur ne correspond à votre recherche.</p> }
       }
-      @if (producers.length === 0) { <p class="col-span-full rounded-[10px] bg-white p-[24px] text-center text-[14px] text-[#68716A]">Aucun producteur ne correspond à votre recherche.</p> }
     </section>
   </main>
 </div>

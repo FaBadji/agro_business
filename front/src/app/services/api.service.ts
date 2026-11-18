@@ -15,17 +15,22 @@ export interface ApiUser {
   telephone: string;
   adresse?: string | null;
   role?: ApiRole | null;
+  banni_jusqu_au?: string | null;
+  created_at?: string;
 }
 
 export interface ApiRole {
   id: number;
   nom: string;
+  description?: string | null;
+  users_count?: number;
 }
 
 export interface ApiCategorie {
   id: number;
   nom: string;
   description?: string | null;
+  produits_count?: number;
 }
 
 export interface ApiProduit {
@@ -34,6 +39,10 @@ export interface ApiProduit {
   categorie_id?: number;
   description?: string | null;
   prix: number | string;
+  /** Prix avant la promotion : renseigné quand un agriculteur a baissé son prix. */
+  prix_original?: number | string | null;
+  en_promotion?: boolean;
+  reduction_pourcentage?: number;
   quantite: number;
   region?: string | null;
   image?: string | null;
@@ -60,7 +69,12 @@ export interface ApiCommande {
   statut: ApiCommandeStatut;
   created_at?: string;
   client?: ApiUser;
-  produits?: Array<ApiProduit & { pivot?: { quantite: number; prix_unitaire?: number | string } }>;
+  produits?: Array<
+    ApiProduit & {
+      pivot?: { quantite: number; prix_unitaire?: number | string };
+      agriculteur?: { id: number; nom: string; prenom: string } | null;
+    }
+  >;
 }
 
 export interface ApiNotification {
@@ -83,6 +97,37 @@ export interface ApiProduitPayload {
   statut: string;
   image?: File | null;
   supprimer_image?: boolean;
+}
+
+/** Signalement renvoyé par GET /api/admin/signalements. */
+export interface ApiSignalement {
+  id: number;
+  motif: string;
+  description?: string | null;
+  statut: 'ouvert' | 'traite' | 'ferme';
+  created_at?: string;
+  client?: Pick<ApiUser, 'id' | 'nom' | 'prenom'> | null;
+  signale?: Pick<ApiUser, 'id' | 'nom' | 'prenom'> | null;
+  produit?: Pick<ApiProduit, 'id' | 'nom'> | null;
+}
+
+/** Réponse de GET /api/admin/statistiques. */
+export interface ApiStatistiques {
+  total_utilisateurs: number;
+  total_agriculteurs: number;
+  total_clients: number;
+  total_produits: number;
+  total_commandes: number;
+  revenu_total: number;
+  signalements_en_attente: number;
+}
+
+/** Réponse paginée standard de Laravel. */
+export interface ApiPaginated<T> {
+  data: T[];
+  current_page: number;
+  last_page: number;
+  total: number;
 }
 
 /**
@@ -150,8 +195,20 @@ export class ApiService {
   }
 
   /** GET /api/produits — catalogue paginé (12 par page côté Laravel). */
-  produits(): Observable<{ data: ApiProduit[] }> {
-    return this.http.get<{ data: ApiProduit[] }>(`${API_URL}/produits`);
+  produits(params?: { search?: string; categorie_id?: number; promotions?: boolean }): Observable<{ data: ApiProduit[] }> {
+    const httpParams: { [key: string]: string } = {};
+    if (params?.search) {
+      httpParams['search'] = params.search;
+    }
+    if (params?.categorie_id) {
+      httpParams['categorie_id'] = String(params.categorie_id);
+    }
+    if (params?.promotions) {
+      httpParams['promotions'] = '1';
+    }
+    return this.http.get<{ data: ApiProduit[] }>(`${API_URL}/produits`, {
+      params: Object.keys(httpParams).length > 0 ? httpParams : undefined,
+    });
   }
 
   /** GET /api/produits/{id} — fiche détaillée d'un produit. */
@@ -261,6 +318,138 @@ export class ApiService {
     description?: string;
   }): Observable<unknown> {
     return this.http.post(`${API_URL}/signalements`, payload);
+  }
+
+  // ---------- Contact ----------
+
+  /** POST /api/contact — enregistre un message du formulaire de contact (public). */
+  contacter(payload: {
+    nom: string;
+    email: string;
+    sujet?: string;
+    message: string;
+  }): Observable<unknown> {
+    return this.http.post(`${API_URL}/contact`, payload);
+  }
+
+  // ---------- Administration ----------
+
+  /** GET /api/admin/utilisateurs — liste complète des comptes (per_page élevé pour filtrer côté client). */
+  adminUtilisateurs(): Observable<ApiPaginated<ApiUser>> {
+    return this.http.get<ApiPaginated<ApiUser>>(`${API_URL}/admin/utilisateurs`, {
+      params: { per_page: '1000' },
+    });
+  }
+
+  /** POST /api/admin/utilisateurs — crée un compte, tous rôles confondus. */
+  adminCreerUtilisateur(payload: {
+    nom: string;
+    prenom: string;
+    telephone: string;
+    adresse?: string;
+    role_id: number;
+    password: string;
+  }): Observable<ApiUser> {
+    return this.http.post<ApiUser>(`${API_URL}/admin/utilisateurs`, payload);
+  }
+
+  /** PUT /api/admin/utilisateurs/{id} — met à jour nom, prénom et rôle d'un compte. */
+  adminModifierUtilisateur(
+    id: number,
+    payload: { nom?: string; prenom?: string; role_id?: number },
+  ): Observable<ApiUser> {
+    return this.http.put<ApiUser>(`${API_URL}/admin/utilisateurs/${id}`, payload);
+  }
+
+  /** DELETE /api/admin/utilisateurs/{id} — supprime définitivement un compte. */
+  adminSupprimerUtilisateur(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${API_URL}/admin/utilisateurs/${id}`);
+  }
+
+  /** GET /api/admin/statistiques — indicateurs globaux de la plateforme. */
+  adminStatistiques(): Observable<ApiStatistiques> {
+    return this.http.get<ApiStatistiques>(`${API_URL}/admin/statistiques`);
+  }
+
+  /** GET /api/admin/commandes — toutes les commandes de la plateforme. */
+  adminCommandes(): Observable<ApiPaginated<ApiCommande>> {
+    return this.http.get<ApiPaginated<ApiCommande>>(`${API_URL}/admin/commandes`, {
+      params: { per_page: '1000' },
+    });
+  }
+
+  /** GET /api/admin/signalements — tous les signalements. */
+  adminSignalements(): Observable<ApiPaginated<ApiSignalement>> {
+    return this.http.get<ApiPaginated<ApiSignalement>>(`${API_URL}/admin/signalements`, {
+      params: { per_page: '1000' },
+    });
+  }
+
+  /** PATCH /api/admin/signalements/{id}/statut — marque un signalement comme traité ou fermé. */
+  adminTraiterSignalement(id: number, statut: 'traite' | 'ferme'): Observable<ApiSignalement> {
+    return this.http.patch<ApiSignalement>(`${API_URL}/admin/signalements/${id}/statut`, { statut });
+  }
+
+  /** DELETE /api/admin/signalements/{id} — supprime un signalement. */
+  adminSupprimerSignalement(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${API_URL}/admin/signalements/${id}`);
+  }
+
+  /** GET /api/admin/produits — liste complète des produits (toutes catégories et agriculteurs). */
+  adminProduits(): Observable<ApiPaginated<ApiProduit>> {
+    return this.http.get<ApiPaginated<ApiProduit>>(`${API_URL}/admin/produits`, {
+      params: { per_page: '1000' },
+    });
+  }
+
+  /** POST /api/admin/produits — crée un produit, avec une image multipart facultative. */
+  adminCreerProduit(payload: ApiProduitPayload): Observable<ApiProduit> {
+    return this.http.post<ApiProduit>(`${API_URL}/admin/produits`, this.formulaireProduit(payload));
+  }
+
+  /** POST multipart + _method=PUT — met à jour un produit (accès administrateur). */
+  adminModifierProduit(id: number, payload: ApiProduitPayload): Observable<ApiProduit> {
+    const body = this.formulaireProduit(payload);
+    body.append('_method', 'PUT');
+    return this.http.post<ApiProduit>(`${API_URL}/admin/produits/${id}`, body);
+  }
+
+  /** DELETE /api/admin/produits/{id} — supprime un produit (accès administrateur). */
+  adminSupprimerProduit(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${API_URL}/admin/produits/${id}`);
+  }
+
+  /** POST /api/admin/categories — crée une catégorie. */
+  adminCreerCategorie(payload: { nom: string; description?: string }): Observable<ApiCategorie> {
+    return this.http.post<ApiCategorie>(`${API_URL}/admin/categories`, payload);
+  }
+
+  /** PUT /api/admin/categories/{id} — met à jour une catégorie. */
+  adminModifierCategorie(
+    id: number,
+    payload: { nom?: string; description?: string },
+  ): Observable<ApiCategorie> {
+    return this.http.put<ApiCategorie>(`${API_URL}/admin/categories/${id}`, payload);
+  }
+
+  /** DELETE /api/admin/categories/{id} — supprime une catégorie. */
+  adminSupprimerCategorie(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${API_URL}/admin/categories/${id}`);
+  }
+
+  /** POST /api/admin/roles — crée un rôle dynamique. */
+  adminCreerRole(payload: { nom: string; description?: string }): Observable<ApiRole> {
+    return this.http.post<ApiRole>(`${API_URL}/admin/roles`, payload);
+  }
+
+  /** PUT /api/admin/roles/{id} — met à jour un rôle (nom verrouillé pour les rôles système). */
+  adminModifierRole(id: number, payload: { nom?: string; description?: string }): Observable<ApiRole> {
+    return this.http.put<ApiRole>(`${API_URL}/admin/roles/${id}`, payload);
+  }
+
+  /** DELETE /api/admin/roles/{id} — supprime un rôle dynamique. */
+  adminSupprimerRole(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${API_URL}/admin/roles/${id}`);
   }
 
   private formulaireProduit(payload: ApiProduitPayload): FormData {
